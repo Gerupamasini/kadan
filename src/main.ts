@@ -7,7 +7,7 @@ import { EYE_HEIGHT, FlyControls, SPEED_PRESETS } from './controls';
 import { Coordinates } from './coordinates';
 import { FeatureLayer } from './layers';
 import { Renderer } from './render';
-import { Terrain, loadLandcover } from './terrain';
+import { SUN_CARTO, SUN_PHOTO, Terrain, loadTexture } from './terrain';
 import type { Settings } from './ui';
 import { UI } from './ui';
 
@@ -42,13 +42,19 @@ async function main(): Promise<void> {
   };
   ui.setLoading('データを読み込み中…', 0);
 
-  const [hf, landcover] = await Promise.all([HeightField.load(meta.heightmap, prog), loadLandcover(meta)]);
-  const terrain = new Terrain(meta, landcover);
+  const [hf, photo, materials] = await Promise.all([
+    HeightField.load(meta.heightmap, prog),
+    loadTexture(meta.photo?.file, true),
+    loadTexture(meta.materials?.file, false),
+  ]);
+  const terrain = new Terrain(meta);
+  terrain.setTexture('photo', photo);
+  terrain.setTexture('materials', materials);
   r.scene.add(terrain.group);
   await terrain.setLevel(defaults.quality, prog);
 
   const water = new FeatureLayer('water', meta.water, { color: 0x5f9fd0, polygonOffset: 1 });
-  const roadStyle = { color: 0xa9a7a3, polygonOffset: 2 };
+  const roadStyle = { color: 0x8a8885, polygonOffset: 2 };
   const roads = new FeatureLayer('roads', meta.roads, roadStyle);
   const roadsLow = new FeatureLayer('roads-low', meta.roads_low, roadStyle); // lazy: lightweight terrain only
   roadsLow.visible = false;
@@ -136,6 +142,8 @@ async function main(): Promise<void> {
     bridges.visible = s.roads && !plain;
     water.visible = s.water;
     terrain.setMode(s.mode === 'contour' ? 'model' : s.mode);
+    // buildings / roads share the terrain's light: photo sun in 通常, cartographic NW light otherwise
+    r.sun.position.copy(s.mode === 'normal' ? SUN_PHOTO : SUN_CARTO).multiplyScalar(1000);
     terrain.setContours(s.contours || s.mode === 'contour', s.contourInterval);
   };
   ui.on(async (s, key) => {

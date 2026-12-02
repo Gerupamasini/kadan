@@ -9,13 +9,16 @@ Steps
   3 download_dem       GSI elevation tiles (DEM1A/5A/5B/5C/10B)
   4 build_dem          merge + reproject to a 1 m grid
   5 generate_water     water-surface profile, estimated bed, water meshes
-  6 generate_terrain   adaptive terrain meshes (high/low) + heightmap
-  7 fetch_plateau      PLATEAU LOD1 building files (range requests)
-  8 generate_buildings
-  9 generate_roads     roads (per terrain level) + bridges
- 10 generate_landcover landcover texture + minimap
- 11 export_metadata    public/assets/metadata.json
- 12 validate_data      VALIDATION.md (browser_check.cjs results are merged if present)
+  6 download_photo     GSI orthophoto -> ground colour texture
+  7 fetch_gsi_vector   GSI vector tiles: mapped cliff lines (岩崖・土崖)
+  8 generate_materials stone wall / exposed rock / retaining wall masks, local tolerance
+  9 generate_terrain   adaptive terrain meshes (high/low) + heightmap
+ 10 fetch_plateau      PLATEAU LOD1 building files (range requests)
+ 11 generate_buildings
+ 12 generate_roads     roads (per terrain level) + bridges
+ 13 generate_landcover landcover texture + minimap
+ 14 export_metadata    public/assets/metadata.json
+ 15 validate_data      VALIDATION.md (browser_check.cjs results are merged if present)
 """
 from __future__ import annotations
 
@@ -25,7 +28,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEPS = ["fetch_osm", "georeference", "download_dem", "build_dem", "generate_water", "generate_terrain",
+STEPS = ["fetch_osm", "georeference", "download_dem", "build_dem", "generate_water", "download_photo",
+         "fetch_gsi_vector", "generate_materials", "generate_terrain",
          "fetch_plateau", "generate_buildings", "generate_roads", "generate_landcover", "export_metadata",
          "validate_data"]
 

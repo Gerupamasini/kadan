@@ -62,9 +62,9 @@
     },
     "mesh_high": {
       "n": 48,
-      "mean": -0.002,
+      "mean": -0.003,
       "rmse": 0.089,
-      "max_abs": 0.34
+      "max_abs": 0.26
     },
     "mesh_low": {
       "n": 48,
@@ -124,7 +124,7 @@
         "gsi_api_m": 41.4,
         "gsi_src": "1m（レーザ）",
         "dem_m": 41.37,
-        "mesh_high_m": 41.34,
+        "mesh_high_m": 41.32,
         "mesh_low_m": 41.28,
         "water": false
       },
@@ -146,7 +146,7 @@
         "gsi_api_m": 34.5,
         "gsi_src": "1m（レーザ）",
         "dem_m": 34.26,
-        "mesh_high_m": 34.16,
+        "mesh_high_m": 34.25,
         "mesh_low_m": 34.45,
         "water": false
       },
@@ -190,7 +190,7 @@
         "gsi_api_m": 40.6,
         "gsi_src": "1m（レーザ）",
         "dem_m": 40.61,
-        "mesh_high_m": 40.62,
+        "mesh_high_m": 40.59,
         "mesh_low_m": 40.55,
         "water": false
       },
@@ -212,7 +212,7 @@
         "gsi_api_m": 27.3,
         "gsi_src": "1m（レーザ）",
         "dem_m": 27.3,
-        "mesh_high_m": 27.26,
+        "mesh_high_m": 27.3,
         "mesh_low_m": 27.19,
         "water": false
       },
@@ -223,7 +223,7 @@
         "gsi_api_m": 39.3,
         "gsi_src": "1m（レーザ）",
         "dem_m": 39.28,
-        "mesh_high_m": 39.28,
+        "mesh_high_m": 39.25,
         "mesh_low_m": 39.26,
         "water": false
       },
@@ -245,7 +245,7 @@
         "gsi_api_m": 40.6,
         "gsi_src": "1m（レーザ）",
         "dem_m": 40.57,
-        "mesh_high_m": 40.6,
+        "mesh_high_m": 40.58,
         "mesh_low_m": 40.63,
         "water": false
       },
@@ -267,7 +267,7 @@
         "gsi_api_m": 26.1,
         "gsi_src": "1m（レーザ）",
         "dem_m": 26.08,
-        "mesh_high_m": 26.04,
+        "mesh_high_m": 26.03,
         "mesh_low_m": 26.12,
         "water": false
       },
@@ -278,7 +278,7 @@
         "gsi_api_m": 42.2,
         "gsi_src": "1m（レーザ）",
         "dem_m": 42.21,
-        "mesh_high_m": 42.24,
+        "mesh_high_m": 42.25,
         "mesh_low_m": 42.31,
         "water": false
       },
@@ -289,7 +289,7 @@
         "gsi_api_m": 27.6,
         "gsi_src": "1m（レーザ）",
         "dem_m": 27.54,
-        "mesh_high_m": 27.5,
+        "mesh_high_m": 27.48,
         "mesh_low_m": 27.46,
         "water": false
       },
@@ -410,7 +410,7 @@
         "gsi_api_m": 82.2,
         "gsi_src": "1m（レーザ）",
         "dem_m": 82.35,
-        "mesh_high_m": 82.19,
+        "mesh_high_m": 82.06,
         "mesh_low_m": 81.8,
         "water": false
       },
@@ -432,7 +432,7 @@
         "gsi_api_m": 25.5,
         "gsi_src": "1m（レーザ）",
         "dem_m": 25.71,
-        "mesh_high_m": 25.69,
+        "mesh_high_m": 25.71,
         "mesh_low_m": 25.72,
         "water": false
       },
@@ -498,7 +498,7 @@
         "gsi_api_m": 21.9,
         "gsi_src": "1m（レーザ）",
         "dem_m": 21.87,
-        "mesh_high_m": 21.88,
+        "mesh_high_m": 21.87,
         "mesh_low_m": 21.85,
         "water": false
       },
@@ -520,7 +520,7 @@
         "gsi_api_m": 29.8,
         "gsi_src": "1m（レーザ）",
         "dem_m": 29.77,
-        "mesh_high_m": 29.82,
+        "mesh_high_m": 29.84,
         "mesh_low_m": 29.88,
         "water": false
       },
@@ -553,7 +553,7 @@
         "gsi_api_m": 30.9,
         "gsi_src": "1m（レーザ）",
         "dem_m": 31.02,
-        "mesh_high_m": 30.98,
+        "mesh_high_m": 31.0,
         "mesh_low_m": 30.97,
         "water": false
       },
@@ -564,7 +564,7 @@
         "gsi_api_m": 29.4,
         "gsi_src": "1m（レーザ）",
         "dem_m": 29.43,
-        "mesh_high_m": 29.47,
+        "mesh_high_m": 29.49,
         "mesh_low_m": 29.28,
         "water": false
       },
@@ -637,9 +637,9 @@
       "length_m": 350.6,
       "relief_m": 88.97,
       "max_slope_dem_deg": 73.6,
-      "max_slope_mesh_deg": 73.5,
-      "mesh_high_max_abs_err_m": 0.323,
-      "mesh_high_rmse_m": 0.077,
+      "max_slope_mesh_deg": 73.4,
+      "mesh_high_max_abs_err_m": 0.355,
+      "mesh_high_rmse_m": 0.074,
       "mesh_low_max_abs_err_m": 0.943
     },
     {
@@ -647,9 +647,9 @@
       "length_m": 463.0,
       "relief_m": 6.56,
       "max_slope_dem_deg": 39.4,
-      "max_slope_mesh_deg": 36.1,
-      "mesh_high_max_abs_err_m": 0.392,
-      "mesh_high_rmse_m": 0.078,
+      "max_slope_mesh_deg": 36.0,
+      "mesh_high_max_abs_err_m": 0.41,
+      "mesh_high_rmse_m": 0.084,
       "mesh_low_max_abs_err_m": 0.881
     },
     {
@@ -657,9 +657,9 @@
       "length_m": 407.2,
       "relief_m": 63.8,
       "max_slope_dem_deg": 58.9,
-      "max_slope_mesh_deg": 58.9,
-      "mesh_high_max_abs_err_m": 0.304,
-      "mesh_high_rmse_m": 0.075,
+      "max_slope_mesh_deg": 58.5,
+      "mesh_high_max_abs_err_m": 0.331,
+      "mesh_high_rmse_m": 0.083,
       "mesh_low_max_abs_err_m": 1.174
     },
     {
@@ -667,19 +667,19 @@
       "length_m": 293.9,
       "relief_m": 37.35,
       "max_slope_dem_deg": 66.2,
-      "max_slope_mesh_deg": 65.1,
-      "mesh_high_max_abs_err_m": 0.349,
-      "mesh_high_rmse_m": 0.098,
-      "mesh_low_max_abs_err_m": 1.248
+      "max_slope_mesh_deg": 65.9,
+      "mesh_high_max_abs_err_m": 0.306,
+      "mesh_high_rmse_m": 0.072,
+      "mesh_low_max_abs_err_m": 0.938
     },
     {
       "name": "広瀬川右岸 川内追廻（追廻→河川敷）",
       "length_m": 245.1,
       "relief_m": 10.14,
       "max_slope_dem_deg": 35.6,
-      "max_slope_mesh_deg": 35.1,
+      "max_slope_mesh_deg": 35.0,
       "mesh_high_max_abs_err_m": 0.191,
-      "mesh_high_rmse_m": 0.044,
+      "mesh_high_rmse_m": 0.045,
       "mesh_low_max_abs_err_m": 0.797
     }
   ],
@@ -691,28 +691,36 @@
   "simplification": {
     "levels": {
       "high": {
-        "triangles": 134902,
-        "vertices": 70782,
+        "triangles": 148912,
+        "vertices": 77787,
         "tolerance_m": 0.5,
         "max_error_m": 0.5,
-        "rmse_m": 0.084,
-        "p99_m": 0.294
+        "rmse_m": 0.086,
+        "p99_m": 0.295,
+        "feature_tolerance_m": 0.2,
+        "feature_nodes": 71120,
+        "feature_max_error_m": 0.2,
+        "feature_rmse_m": 0.084
       },
       "low": {
-        "triangles": 38560,
-        "vertices": 22611,
+        "triangles": 45462,
+        "vertices": 26062,
         "tolerance_m": 1.5,
         "max_error_m": 1.499,
-        "rmse_m": 0.224,
-        "p99_m": 0.812
+        "rmse_m": 0.217,
+        "p99_m": 0.768,
+        "feature_tolerance_m": 0.75,
+        "feature_nodes": 71120,
+        "feature_max_error_m": 0.75,
+        "feature_rmse_m": 0.279
       }
     },
     "by_slope_class": [
       {
         "slope_deg": "0-5",
         "nodes": 1561804,
-        "high_rmse_m": 0.054,
-        "high_p99_m": 0.173,
+        "high_rmse_m": 0.057,
+        "high_p99_m": 0.184,
         "high_max_m": 0.497,
         "low_rmse_m": 0.138,
         "low_max_m": 1.491
@@ -720,8 +728,8 @@
       {
         "slope_deg": "5-15",
         "nodes": 488994,
-        "high_rmse_m": 0.085,
-        "high_p99_m": 0.264,
+        "high_rmse_m": 0.09,
+        "high_p99_m": 0.28,
         "high_max_m": 0.499,
         "low_rmse_m": 0.223,
         "low_max_m": 1.497
@@ -729,28 +737,28 @@
       {
         "slope_deg": "15-30",
         "nodes": 351244,
-        "high_rmse_m": 0.109,
-        "high_p99_m": 0.321,
-        "high_max_m": 0.499,
-        "low_rmse_m": 0.296,
+        "high_rmse_m": 0.114,
+        "high_p99_m": 0.338,
+        "high_max_m": 0.5,
+        "low_rmse_m": 0.293,
         "low_max_m": 1.498
       },
       {
         "slope_deg": "30-45",
         "nodes": 231677,
-        "high_rmse_m": 0.126,
-        "high_p99_m": 0.364,
+        "high_rmse_m": 0.129,
+        "high_p99_m": 0.373,
         "high_max_m": 0.5,
-        "low_rmse_m": 0.35,
+        "low_rmse_m": 0.34,
         "low_max_m": 1.499
       },
       {
         "slope_deg": "45-90",
         "nodes": 140612,
-        "high_rmse_m": 0.162,
-        "high_p99_m": 0.44,
+        "high_rmse_m": 0.142,
+        "high_p99_m": 0.419,
         "high_max_m": 0.5,
-        "low_rmse_m": 0.432,
+        "low_rmse_m": 0.378,
         "low_max_m": 1.499
       }
     ],
@@ -774,7 +782,7 @@
     "vertices": 56357,
     "offset_over_high_mesh_mean_m": 0.15,
     "offset_over_high_mesh_min_m": 0.116,
-    "offset_over_high_mesh_max_m": 0.172,
+    "offset_over_high_mesh_max_m": 0.173,
     "low_roads_offset_over_low_mesh_min_m": 0.124,
     "low_roads_offset_over_low_mesh_max_m": 0.177,
     "length_km": 75.05
@@ -789,6 +797,24 @@
     "plateau_ground_agreement_median_m": -0.3,
     "plateau_ground_within_1m_pct": 86.2
   },
+  "surface_materials": {
+    "stone_wall_m2": 1662,
+    "concrete_wall_m2": 1674,
+    "exposed_rock_m2": 44536,
+    "rock_from_mapped_lines_m2": 42663,
+    "rock_from_photo_m2": 2154,
+    "rock_from_slope_only_m2": 78,
+    "stone_wall_lines": 32,
+    "concrete_wall_lines": 6,
+    "rock_lines": 21,
+    "tolerance_feature_m": 0.2,
+    "tolerance_feature_area_m2": 71120,
+    "lithology": "GSJ Seamless 1:200k N3_sbs 砂岩，砂岩泥岩互層ないし砂岩・泥岩（中新世メッシニアン期〜鮮新世）"
+  },
+  "photo": {
+    "source": "国土地理院 全国最新写真（シームレス） z18",
+    "res_m": 0.8
+  },
   "bridges": [
     {
       "osm_id": 38812565,
@@ -797,12 +823,12 @@
       "length_m": 117.2,
       "width_m": 9.0,
       "deck_end_m": [
-        34.4,
-        33.34
+        34.42,
+        33.24
       ],
       "deck_max_m": 35.15,
       "min_clearance_over_ground_m_interior": 4.78,
-      "max_clearance_over_water_m": 10.18,
+      "max_clearance_over_water_m": 10.2,
       "over_water": true
     },
     {
@@ -842,12 +868,12 @@
       "length_m": 398.8,
       "width_m": 9.0,
       "deck_end_m": [
-        41.06,
+        41.18,
         43.68
       ],
-      "deck_max_m": 44.52,
-      "min_clearance_over_ground_m_interior": 9.85,
-      "max_clearance_over_water_m": 17.68,
+      "deck_max_m": 44.53,
+      "min_clearance_over_ground_m_interior": 10.0,
+      "max_clearance_over_water_m": 17.75,
       "over_water": true
     },
     {
@@ -858,10 +884,10 @@
       "width_m": 3.5,
       "deck_end_m": [
         26.27,
-        26.24
+        26.21
       ],
-      "deck_max_m": 27.07,
-      "min_clearance_over_ground_m_interior": -0.11,
+      "deck_max_m": 27.04,
+      "min_clearance_over_ground_m_interior": -0.1,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -873,10 +899,10 @@
       "width_m": 9.0,
       "deck_end_m": [
         96.78,
-        90.22
+        90.32
       ],
-      "deck_max_m": 96.8,
-      "min_clearance_over_ground_m_interior": 8.94,
+      "deck_max_m": 96.78,
+      "min_clearance_over_ground_m_interior": 9.0,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -887,70 +913,70 @@
       "length_m": 397.7,
       "width_m": 9.0,
       "deck_end_m": [
-        41.07,
+        41.14,
         43.61
       ],
-      "deck_max_m": 44.47,
-      "min_clearance_over_ground_m_interior": 9.83,
-      "max_clearance_over_water_m": 17.68,
+      "deck_max_m": 44.46,
+      "min_clearance_over_ground_m_interior": 9.91,
+      "max_clearance_over_water_m": 17.71,
       "over_water": true
     }
   ],
   "bridge_road_end_gap_m_max": 0.0,
   "browser_check": {
     "url": "http://localhost:4173/",
-    "load_ms_swiftshader": 259,
-    "transferred_bytes": 5218871,
+    "load_ms_swiftshader": 240,
+    "transferred_bytes": 6444464,
     "console_errors": [],
     "views": [
       {
         "name": "初期位置",
-        "triangles": 249102,
+        "triangles": 263112,
         "calls": 28
       },
       {
         "name": "仙台城址",
-        "triangles": 190413,
+        "triangles": 204855,
         "calls": 20
       },
       {
         "name": "川内追廻",
-        "triangles": 219737,
+        "triangles": 233118,
         "calls": 24
       },
       {
         "name": "花壇",
-        "triangles": 193213,
+        "triangles": 200801,
         "calls": 20
       },
       {
         "name": "国際センター",
-        "triangles": 126409,
+        "triangles": 126501,
         "calls": 16
       },
       {
         "name": "西公園",
-        "triangles": 96395,
+        "triangles": 94371,
         "calls": 11
       },
       {
         "name": "瑞鳳殿",
-        "triangles": 130802,
+        "triangles": 132284,
         "calls": 12
       },
       {
         "name": "大橋",
-        "triangles": 118613,
+        "triangles": 115571,
         "calls": 15
       },
       {
         "name": "鹿落坂",
-        "triangles": 121478,
+        "triangles": 123070,
         "calls": 10
       },
       {
         "name": "全体俯瞰",
-        "triangles": 249102,
+        "triangles": 263112,
         "calls": 28
       }
     ],
@@ -1005,14 +1031,14 @@
     "note": "SwiftShader (CPU) rendering in CI: frame rate is not representative; triangle/draw-call counts are."
   },
   "image_overlay": {
-    "water_iou": 0.537,
+    "water_iou": 0.533,
     "best_shift_px": [
       1,
       0
     ],
     "best_shift_m": 2.04,
-    "water_iou_at_best_shift": 0.542,
-    "image": "docs/validation_overlay.png",
+    "water_iou_at_best_shift": 0.537,
+    "image": "docs/validation_overlay.jpg",
     "note": "地図画像の河川は描画上の太さで表現されるため IoU は 1 にならない"
   }
 }

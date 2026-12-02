@@ -209,8 +209,9 @@ def main():
                    "low_rmse_m": round(float(np.sqrt(np.mean(err_lo[m] ** 2))), 3),
                    "low_max_m": round(float(err_lo[m].max()), 3)})
     lv = meta["terrain"]
-    R["simplification"] = {"levels": {k: {kk: lv[k][kk] for kk in ("triangles", "vertices", "tolerance_m", "max_error_m",
-                                                                     "rmse_m", "p99_m")} for k in lv},
+    keys = ("triangles", "vertices", "tolerance_m", "max_error_m", "rmse_m", "p99_m",
+            "feature_tolerance_m", "feature_nodes", "feature_max_error_m", "feature_rmse_m")
+    R["simplification"] = {"levels": {k: {kk: lv[k][kk] for kk in keys if kk in lv[k]} for k in lv},
                            "by_slope_class": by,
                            "dem_source_fraction": {name: round(float((src == code).mean() * 100), 2)
                                                    for code, name in ((1, "DEM1A"), (2, "DEM5A"), (5, "DEM10B"),
@@ -243,6 +244,13 @@ def main():
 
     # 9. buildings
     R["buildings"] = load_json(PROCESSED / "buildings.json")["stats"]
+
+    # 9b. stone walls / exposed rock / retaining walls
+    mp = PROCESSED / "materials.json"
+    if mp.exists():
+        R["surface_materials"] = load_json(mp)["stats"]
+        ph = load_json(PROCESSED / "photo.json")
+        R["photo"] = {"source": ph["source"], "res_m": ph["res_m"]}
 
     # 10. bridges <-> roads, clearance
     br = load_json(PROCESSED / "bridges.json")["bridges"]
@@ -285,10 +293,10 @@ def main():
         canvas.paste(ref, (0, 0))
         canvas.paste(ren, (W, 0))
         canvas.paste(Image.blend(ref, ren, 0.5), (W * 2, 0))
-        canvas.save(docs / "validation_overlay.png", optimize=True)
+        canvas.save(docs / "validation_overlay.jpg", quality=85, optimize=True)
         R["image_overlay"] = {"water_iou": round(iou, 3), "best_shift_px": [best[0], best[1]],
                               "best_shift_m": round(math.hypot(best[0], best[1]) * geo["image"]["metres_per_pixel"], 2),
-                              "water_iou_at_best_shift": round(best[2], 3), "image": "docs/validation_overlay.png",
+                              "water_iou_at_best_shift": round(best[2], 3), "image": "docs/validation_overlay.jpg",
                               "note": "地図画像の河川は描画上の太さで表現されるため IoU は 1 にならない"}
 
     save_json(PROCESSED / "validation.json", R)
@@ -352,6 +360,20 @@ def write_markdown(R):
           for b in s["by_slope_class"]]
     L += ["", "DEM 格子点の出典割合（%）: " + "、".join(f"{k} {v}" for k, v in s["dem_source_fraction"].items()),
           "", "誤差は元 DEM に対する簡略化誤差であり、DEM 自体の測量誤差（DEM1A の公称精度）とは別。", ""]
+    hi = s["levels"].get("high", {})
+    if "feature_tolerance_m" in hi:
+        L += [f"石垣・擁壁・露岩の範囲（DEM 格子点 {hi['feature_nodes']:,} 点）は許容誤差を {hi['feature_tolerance_m']} m に締めて生成: "
+              f"最大誤差 {hi['feature_max_error_m']} m、RMSE {hi['feature_rmse_m']} m（高精度）。", ""]
+    if "surface_materials" in R:
+        m = R["surface_materials"]
+        L += ["### 石垣・露岩の崖・擁壁（通常モードの地表表現）", "",
+              f"- 地表色: {R['photo']['source']}（{R['photo']['res_m']} m/px に再投影）",
+              f"- 石垣: OSM `barrier=retaining_wall|wall` のうち仙台城（本丸・大手門）・瑞鳳殿の範囲にある {m['stone_wall_lines']} 本の線沿いの急斜面 {m['stone_wall_m2']:,} m²",
+              f"- 擁壁（コンクリート）: それ以外の OSM 擁壁 {m['concrete_wall_lines']} 本沿い {m['concrete_wall_m2']:,} m²",
+              f"- 露岩の崖: {m['exposed_rock_m2']:,} m²（国土地理院 地形表記 岩崖/岩・OSM `natural=cliff` 由来 {m['rock_from_mapped_lines_m2']:,} m²、"
+              f"航空写真で植生がない急斜面 {m['rock_from_photo_m2']:,} m²、傾斜のみの推定 {m['rock_from_slope_only_m2']:,} m²）",
+              f"- 地質: {m['lithology']}。崖面の縞模様はこの岩相に合わせた**表現**であり、層の位置・厚さは実測ではない。",
+              "- 石垣の形状は実測 DEM のまま（壁面勾配は 1 m 格子のため 40〜60° 程度に均される）。DEM から石垣と下部斜面を分離できないため、形状の推定補正は行っていない。", ""]
     r = R["river"]
     L += ["## 9. 広瀬川", "",
           f"- 水面標高（推定）: 上流端 {r['level_upstream_m']} m → 下流端 {r['level_downstream_m']} m（流路延長 約 {r['profile_length_m']:.0f} m、ビン残差 RMS {r['fit_residual_rms_m']} m）",
@@ -377,7 +399,7 @@ def write_markdown(R):
     if "image_overlay" in R:
         o = R["image_overlay"]
         L += ["## 13. アプリ描画（真上・正射）と添付画像の重ね合わせ", "",
-              f"![overlay](docs/validation_overlay.png)", "",
+              f"![overlay](docs/validation_overlay.jpg)", "",
               f"左: 添付画像、中: 本アプリの正射描画（建物・道路非表示）、右: 50% 合成。",
               f"- 水域の IoU: {o['water_iou']}（{o['note']}）",
               f"- IoU が最大となる平行移動: {o['best_shift_px']} px（{o['best_shift_m']} m）→ 位置ずれは画素レベル", ""]

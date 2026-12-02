@@ -2,8 +2,17 @@ import * as THREE from 'three';
 import type { BundleDesc, Metadata } from './assets';
 import { applyQuantisation, assetUrl, buildGeometry, fetchBinary } from './assets';
 
-export type ColorMode = 'normal' | 'model' | 'elevation' | 'slope';
-const MODE_ID: Record<ColorMode, number> = { normal: 0, model: 1, elevation: 2, slope: 3 };
+export type ColorMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope';
+const MODE_ID: Record<ColorMode, number> = { normal: 0, model: 1, elevation: 2, slope: 3, landcover: 4 };
+
+/**
+ * Light directions (unit vectors towards the light).
+ * - photo: the orthophoto's own sun (autumn, late morning: azimuth ~160 deg, altitude ~38 deg),
+ *   so added relief shading agrees with the shading/shadows already in the photo.
+ * - analytic modes: classic cartographic north-west light (azimuth 315, altitude ~48 deg).
+ */
+export const SUN_PHOTO = new THREE.Vector3(0.27, 0.616, 0.741).normalize();
+export const SUN_CARTO = new THREE.Vector3(-0.55, 0.75, -0.45).normalize();
 
 const vertexShader = /* glsl */ `
   varying vec3 vWorldPos;
@@ -24,9 +33,14 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uSky;
   uniform vec3 uGround;
   uniform float uSun;
+  uniform sampler2D uPhoto;
+  uniform bool uHasPhoto;
+  uniform vec4 uPhotoRect;   // x0, z0, width, height (world)
+  uniform sampler2D uMat;    // r: stone wall, g: exposed rock, b: concrete retaining wall
+  uniform bool uHasMat;
   uniform sampler2D uLandcover;
   uniform bool uHasLandcover;
-  uniform vec4 uLcRect;      // x0, z0, width, height (world)
+  uniform vec4 uLcRect;      // landcover & material rect
   uniform vec4 uFrame;       // target image footprint x0, z0, x1, z1
   uniform vec2 uElev;        // min, max elevation
   uniform vec3 uFogColor;
@@ -37,8 +51,87 @@ const fragmentShader = /* glsl */ `
 
   vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }   // sRGB-ish constant -> linear
 
+  // ---------------------------------------------------------------- noise
+  float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+
+  // horizontal coordinate along a steep face: the dominant horizontal axis of the face
+  float alongFace(vec3 wp, vec3 fn) { return abs(fn.x) > abs(fn.z) ? wp.z : wp.x; }
+
+  // ---------------------------------------------------------------- 石垣 (dry-stone castle wall)
+  // coursed blocks ~0.6-0.9 m high, 0.9-1.9 m long, tight joints, per-stone tone, stains and moss
+  vec3 masonry(vec3 wp, vec3 fn) {
+    float u = alongFace(wp, fn);
+    float y0 = wp.y / 0.82;
+    float row = floor(y0);
+    float rowJit = 0.18 * (hash11(row * 7.13) - 0.5);           // uneven course heights
+    float y = fract(y0 + rowJit);
+    float len = 1.05 + 1.0 * hash11(row * 3.31 + 1.7);
+    float uu = u / len + hash11(row * 1.73) * 9.0;
+    float col = floor(uu);
+    float x = fract(uu);
+    float id = hash12(vec2(row, col));
+    float jd = min(min(x, 1.0 - x) * len, min(y, 1.0 - y) * 0.82);   // distance to joint (m)
+    float aa = fwidth(u) + fwidth(wp.y);                            // fade joints when sub-pixel
+    float joint = (1.0 - smoothstep(0.025, 0.07 + aa, jd)) * (1.0 - smoothstep(0.15, 0.4, aa));
+    vec3 stone = mix(vec3(0.47, 0.46, 0.43), vec3(0.66, 0.63, 0.58), id);
+    stone = mix(stone, vec3(0.62, 0.56, 0.47), step(0.8, hash12(vec2(col, row) + 7.0)) * 0.55);
+    stone *= 0.88 + 0.24 * vnoise(vec2(u, wp.y) * 3.5);
+    stone *= 1.0 - 0.12 * (1.0 - smoothstep(0.03, 0.25, jd));       // rounded arrises
+    stone = mix(stone, stone * 0.7, smoothstep(0.55, 0.95, vnoise(vec2(u * 0.5, wp.y * 0.1))));
+    stone = mix(stone, vec3(0.30, 0.34, 0.23), 0.4 * smoothstep(0.68, 1.0, vnoise(vec2(u * 0.7, wp.y * 0.7) + 3.0)));
+    return mix(stone, vec3(0.15, 0.14, 0.12), joint * 0.85);
+  }
+
+  // ---------------------------------------------------------------- 露岩 (sandstone / mudstone alternation)
+  // beds of irregular thickness, gently undulating; fine laminae fade out with distance
+  vec3 strataU(vec3 wp, float u) {
+    float y = wp.y + 0.8 * (vnoise(vec2(u * 0.02, 0.0)) - 0.5) + 0.2 * vnoise(vec2(u * 0.15, 1.7));
+    float yw = y + 1.1 * vnoise(vec2(y * 0.22, 4.0));              // irregular bed thickness
+    float bed = hash11(floor(yw / 1.3) * 1.37 + 5.0);
+    vec3 sand = vec3(0.72, 0.65, 0.52);   // weathered sandstone
+    vec3 mud  = vec3(0.50, 0.49, 0.46);   // mudstone / siltstone
+    vec3 tuff = vec3(0.80, 0.78, 0.71);   // pale tuffaceous bed
+    vec3 c = bed < 0.5 ? sand : (bed < 0.83 ? mud : tuff);
+    float aa = fwidth(y);
+    float fine = 1.0 - smoothstep(0.04, 0.18, aa);                 // detail visible only up close
+    float thin = hash11(floor(yw / 0.33) * 0.731 + 11.0);
+    c *= 1.0 + fine * (0.10 * thin - 0.05);
+    c = mix(c, vec3(0.36, 0.32, 0.27), fine * step(0.96, thin) * 0.7);   // occasional dark seam
+    c *= 0.82 + 0.28 * vnoise(vec2(u * 1.1, y * 0.06));            // vertical weathering streaks
+    c = mix(c, c * 0.82, smoothstep(0.6, 0.9, vnoise(vec2(u * 0.12, y * 0.25) + 9.0)));
+    return c;
+  }
+
+  // triplanar (x / z projections) blend driven by the smooth vertex normal: no seams between faces
+  vec3 strata(vec3 wp, vec3 nrm) {
+    vec2 w = pow(abs(nrm.xz) + 1e-3, vec2(4.0));
+    w /= (w.x + w.y);
+    vec3 c = vec3(0.0);
+    if (w.x > 0.01) c += w.x * strataU(wp, wp.z);
+    if (w.y > 0.01) c += w.y * strataU(wp, wp.x);
+    return c;
+  }
+
+  // patches of grass / shrubs clinging to rock faces
+  float rockVeg(vec3 wp) {
+    return smoothstep(0.55, 0.78, vnoise(wp.xz * 0.09 + wp.y * 0.05) * 0.7 + vnoise(wp.xz * 0.35 + 2.0) * 0.3);
+  }
+
+  // ---------------------------------------------------------------- 擁壁 (concrete retaining wall)
+  vec3 concrete(vec3 wp, vec3 fn) {
+    float u = alongFace(wp, fn);
+    vec3 c = vec3(0.66, 0.65, 0.62) * (0.9 + 0.15 * vnoise(vec2(u, wp.y) * 1.5));
+    float seam = 1.0 - smoothstep(0.0, 0.04, abs(fract(u / 6.0) - 0.5) * 6.0 - 2.95);
+    c = mix(c, c * 0.7, smoothstep(0.6, 0.95, vnoise(vec2(u * 0.8, wp.y * 0.2))));
+    return mix(c, c * 0.6, clamp(seam, 0.0, 1.0));
+  }
+
   vec3 hypsometric(float t) {
-    // low (river plain) -> terrace -> hills
     const vec3 c0 = vec3(0.16, 0.42, 0.60);
     const vec3 c1 = vec3(0.30, 0.62, 0.52);
     const vec3 c2 = vec3(0.55, 0.76, 0.42);
@@ -65,7 +158,7 @@ const fragmentShader = /* glsl */ `
 
   float contourLine(float h, float interval, float widthPx) {
     float v = h / interval;
-    float d = abs(fract(v - 0.5) - 0.5);   // distance to nearest line in "interval" units
+    float d = abs(fract(v - 0.5) - 0.5);
     float w = fwidth(v);
     return 1.0 - smoothstep(w * widthPx * 0.5, w * (widthPx * 0.5 + 1.0), d);
   }
@@ -75,26 +168,48 @@ const fragmentShader = /* glsl */ `
     vec3 fn = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
     if (fn.y < 0.0) fn = -fn;
     float slopeDeg = degrees(acos(clamp(fn.y, 0.0, 1.0)));
+    vec2 uvLc = vec2((vWorldPos.x - uLcRect.x) / uLcRect.z, (vWorldPos.z - uLcRect.y) / uLcRect.w);
 
-    vec3 base;
-    if (uMode == 0) {
-      base = lin(vec3(0.89, 0.875, 0.84));
-      if (uHasLandcover) {
-        vec2 uv = vec2((vWorldPos.x - uLcRect.x) / uLcRect.z, (vWorldPos.z - uLcRect.y) / uLcRect.w);
-        base = texture2D(uLandcover, uv).rgb;
-      }
-    } else if (uMode == 1) {
-      base = lin(vec3(0.92, 0.90, 0.86));
-    } else if (uMode == 2) {
-      base = lin(hypsometric((vWorldPos.y - uElev.x) / (uElev.y - uElev.x)));
-    } else {
-      base = lin(slopeClass(slopeDeg));
-    }
-
-    // Lambert: directional key light + hemisphere ambient
     float ndl = max(dot(n, uLightDir), 0.0);
     vec3 hemi = mix(uGround, uSky, n.y * 0.5 + 0.5);
-    vec3 col = base * (hemi + uSun * ndl);
+    vec3 lambert = hemi + uSun * ndl;
+    vec3 col;
+
+    if (uMode == 0) {
+      // --- photo-realistic: orthophoto + relief light consistent with the photo's sun
+      vec3 photo = lin(vec3(0.86, 0.85, 0.82));
+      if (uHasPhoto) {
+        vec2 uv = vec2((vWorldPos.x - uPhotoRect.x) / uPhotoRect.z, (vWorldPos.z - uPhotoRect.y) / uPhotoRect.w);
+        photo = texture2D(uPhoto, uv).rgb;
+      }
+      float flat0 = 0.70 + 0.42 * uLightDir.y;
+      col = photo * (0.70 + 0.42 * ndl) / flat0;
+      if (uHasMat) {
+        vec3 m = texture2D(uMat, uvLc).rgb;
+        vec3 ps = pow(max(photo, 1e-4), vec3(1.0 / 2.2));
+        float veg = smoothstep(0.015, 0.10, (2.0 * ps.g - ps.r - ps.b) / (ps.r + ps.g + ps.b + 1e-3));
+        vec3 rn = normalize(mix(n, fn, 0.2));
+        vec3 rl = hemi + uSun * max(dot(rn, uLightDir), 0.0);
+        // gate by the smooth (vertex-normal) slope so material boundaries do not follow triangle edges
+        float sSlope = degrees(acos(clamp(n.y, 0.0, 1.0)));
+        float wStone = m.r * smoothstep(26.0, 40.0, sSlope);
+        float wRock = m.g * smoothstep(38.0, 55.0, sSlope) * (1.0 - 0.6 * veg) * (1.0 - 0.75 * rockVeg(vWorldPos));
+        float wConc = m.b * smoothstep(32.0, 48.0, sSlope);
+        if (wRock > 0.001) col = mix(col, lin(strata(vWorldPos, n)) * rl, wRock);
+        if (wConc > 0.001) col = mix(col, lin(concrete(vWorldPos, n)) * rl, wConc);
+        if (wStone > 0.001) col = mix(col, lin(masonry(vWorldPos, n)) * rl, wStone);
+      }
+    } else if (uMode == 4) {
+      vec3 base = lin(vec3(0.89, 0.875, 0.84));
+      if (uHasLandcover) base = texture2D(uLandcover, uvLc).rgb;
+      col = base * lambert;
+    } else if (uMode == 1) {
+      col = lin(vec3(0.92, 0.90, 0.86)) * lambert;
+    } else if (uMode == 2) {
+      col = lin(hypsometric((vWorldPos.y - uElev.x) / (uElev.y - uElev.x))) * lambert;
+    } else {
+      col = lin(slopeClass(slopeDeg)) * lambert;
+    }
 
     if (uContours) {
       float minor = contourLine(vWorldPos.y, uContourInterval, 1.0);
@@ -102,7 +217,6 @@ const fragmentShader = /* glsl */ `
       col = mix(col, lin(vec3(0.40, 0.25, 0.14)), max(minor * 0.6, major * 0.9));
     }
 
-    // dim the margin outside the target map frame slightly
     bool outside = vWorldPos.x < uFrame.x || vWorldPos.x > uFrame.z || vWorldPos.z < uFrame.y || vWorldPos.z > uFrame.w;
     if (outside) col *= 0.82;
 
@@ -118,10 +232,12 @@ export class Terrain {
   readonly material: THREE.ShaderMaterial;
   private levels = new Map<string, THREE.Mesh[]>();
   private loading = new Map<string, Promise<void>>();
+  private landcoverLoading: Promise<void> | null = null;
   current = '';
 
-  constructor(readonly meta: Metadata, landcover: THREE.Texture | null) {
-    const lc = meta.landcover;
+  constructor(readonly meta: Metadata) {
+    const lc = meta.landcover ?? meta.materials;
+    const ph = meta.photo;
     const e = meta.elevation;
     const fr = meta.image_frame_world;
     const fx = fr.map((p) => p[0]);
@@ -133,13 +249,18 @@ export class Terrain {
         uMode: { value: 0 },
         uContours: { value: false },
         uContourInterval: { value: 5 },
-        uLightDir: { value: new THREE.Vector3(-0.55, 0.75, -0.45).normalize() },
+        uLightDir: { value: SUN_PHOTO.clone() },
         // linear-space irradiance; mirrored by the Hemisphere/Directional lights in render.ts
         uSky: { value: new THREE.Vector3(0.42, 0.43, 0.45) },
         uGround: { value: new THREE.Vector3(0.13, 0.13, 0.12) },
         uSun: { value: 0.88 },
-        uLandcover: { value: landcover },
-        uHasLandcover: { value: !!landcover },
+        uPhoto: { value: null },
+        uHasPhoto: { value: false },
+        uPhotoRect: { value: new THREE.Vector4(ph?.x0 ?? 0, ph?.z0 ?? 0, ph?.width ?? 1, ph?.height ?? 1) },
+        uMat: { value: null },
+        uHasMat: { value: false },
+        uLandcover: { value: null },
+        uHasLandcover: { value: false },
         uLcRect: { value: new THREE.Vector4(lc?.x0 ?? 0, lc?.z0 ?? 0, lc?.width ?? 1, lc?.height ?? 1) },
         uFrame: { value: new THREE.Vector4(Math.min(...fx), Math.min(...fz), Math.max(...fx), Math.max(...fz)) },
         uElev: { value: new THREE.Vector2(e.min, e.max) },
@@ -150,8 +271,19 @@ export class Terrain {
     });
   }
 
-  get levelNames(): string[] {
-    return Object.keys(this.meta.terrain);
+  setTexture(kind: 'photo' | 'materials' | 'landcover', tex: THREE.Texture | null): void {
+    const u = this.material.uniforms;
+    const [t, has] = kind === 'photo' ? ['uPhoto', 'uHasPhoto'] : kind === 'materials' ? ['uMat', 'uHasMat'] : ['uLandcover', 'uHasLandcover'];
+    u[t].value = tex;
+    u[has].value = !!tex;
+  }
+
+  /** landcover texture is only needed by the 土地被覆 mode: load on first use */
+  ensureLandcover(): Promise<void> {
+    if (!this.landcoverLoading) {
+      this.landcoverLoading = loadTexture(this.meta.landcover?.file, true).then((t) => this.setTexture('landcover', t));
+    }
+    return this.landcoverLoading;
   }
 
   async setLevel(name: string, onProgress?: (n: number) => void): Promise<void> {
@@ -179,6 +311,8 @@ export class Terrain {
 
   setMode(mode: ColorMode): void {
     this.material.uniforms.uMode.value = MODE_ID[mode];
+    (this.material.uniforms.uLightDir.value as THREE.Vector3).copy(mode === 'normal' ? SUN_PHOTO : SUN_CARTO);
+    if (mode === 'landcover') void this.ensureLandcover();
   }
 
   setContours(on: boolean, interval: number): void {
@@ -197,17 +331,21 @@ export class Terrain {
   }
 }
 
-export function loadLandcover(meta: Metadata): Promise<THREE.Texture | null> {
-  if (!meta.landcover) return Promise.resolve(null);
+/**
+ * Load a georeferenced raster (row 0 = north edge = v 0, hence flipY = false).
+ * srgb: colour image (decoded to linear by the GPU); otherwise raw data (masks).
+ */
+export function loadTexture(file: string | undefined, srgb: boolean): Promise<THREE.Texture | null> {
+  if (!file) return Promise.resolve(null);
   return new Promise((resolve) => {
-    new THREE.TextureLoader().load(assetUrl(meta.landcover!.file), (t) => {
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.flipY = false; // row 0 of the PNG = north edge = v 0 (see uLcRect)
+    new THREE.TextureLoader().load(assetUrl(file), (t) => {
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.flipY = false;
       t.needsUpdate = true;
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
       t.magFilter = THREE.LinearFilter;
       t.minFilter = THREE.LinearMipmapLinearFilter;
-      t.anisotropy = 4;
+      t.anisotropy = 8;
       resolve(t);
     }, undefined, () => resolve(null));
   });

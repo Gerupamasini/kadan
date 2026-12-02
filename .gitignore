@@ -5,3 +5,4 @@ data/processed/*.npy
 .DS_Store
 *.log
 __pycache__/
+data/processed/photo_full.png
