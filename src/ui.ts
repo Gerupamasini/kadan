@@ -3,7 +3,7 @@ import { assetUrl } from './assets';
 import { SPEED_MAX, SPEED_MIN, SPEED_PRESETS } from './controls';
 import { formatHours } from './sun';
 
-export type DisplayMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope' | 'contour';
+export type DisplayMode = 'normal' | 'real' | 'landcover' | 'model' | 'elevation' | 'slope' | 'contour';
 
 export interface Settings {
   speed: number;
@@ -51,6 +51,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 
 const MODE_LABELS: [DisplayMode, string][] = [
   ['normal', '通常'],
+  ['real', '写実'],
   ['landcover', '土地被覆'],
   ['model', '地形模型'],
   ['elevation', '標高'],
@@ -143,7 +144,7 @@ export class UI {
         </div>
         <button id="sunset-view" class="wide">夕日を見る（大橋から青葉山）</button>
         <label class="chk"><input type="checkbox" id="s-shadows"> 地形の影</label>
-        <div class="note" id="time-note">時刻・太陽は「通常」モードで反映されます</div>
+        <div class="note" id="time-note">時刻・太陽は「通常」「写実」モードで反映されます</div>
       </section>
       <section>
         <h3>移動</h3>
@@ -241,7 +242,7 @@ export class UI {
     $<HTMLInputElement>('#s-time').value = String(Math.round(s.hours * 60));
     $('#v-time').textContent = formatHours(s.hours);
     $<HTMLInputElement>('#s-shadows').checked = s.shadows;
-    $('#time-note').style.display = s.mode === 'normal' ? 'none' : '';
+    $('#time-note').style.display = s.mode === 'normal' || s.mode === 'real' ? 'none' : '';
   }
 
   // ------------------------------------------------------------------ legend
@@ -260,9 +261,10 @@ export class UI {
     } else if (s.mode === 'slope') {
       const cls: [string, string][] = [['#c7e6b8', '0–5°'], ['#faed8c', '5–15°'], ['#fab359', '15–30°'], ['#e3543d', '30–45°'], ['#731f4d', '45°以上']];
       html = `<div class="lg-title">傾斜角</div>${cls.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}`;
-    } else if (s.mode === 'normal') {
+    } else if (s.mode === 'normal' || s.mode === 'real') {
       const items: [string, string][] = [['#4f6a3c', '航空写真（国土地理院）'], ['#8f877a', '石垣（仙台城・瑞鳳殿）'],
         ['#b8a57f', '露岩の崖（砂岩・泥岩互層）'], ['#a6a49e', '擁壁']];
+      if (s.mode === 'real') items.push(['#3e5a2e', '樹木（樹高: Meta 樹冠高 1 m、位置・色: 航空写真）']);
       html = `<div class="lg-title">地表</div>${items.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}
         <div class="lg-note">地層の縞は地質図の岩相に基づく表現で、層の位置・厚さは実測ではありません</div>`;
     } else if (s.mode === 'landcover') {

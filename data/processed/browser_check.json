@@ -1,7 +1,7 @@
 {
-  "url": "http://localhost:4173/",
-  "load_ms_swiftshader": 320,
-  "transferred_bytes": 6451692,
+  "url": "http://localhost:5173/",
+  "load_ms_swiftshader": 434,
+  "transferred_bytes": 8458821,
   "console_errors": [],
   "views": [
     {
@@ -103,5 +103,68 @@
       "eye_height_max_deviation_m": 0
     }
   },
+  "views_real": [
+    {
+      "name": "初期位置",
+      "triangles": 287560,
+      "calls": 38,
+      "trees_drawn": 11120
+    },
+    {
+      "name": "仙台城址",
+      "triangles": 244469,
+      "calls": 26,
+      "trees_drawn": 23490
+    },
+    {
+      "name": "川内追廻",
+      "triangles": 267100,
+      "calls": 32,
+      "trees_drawn": 17396
+    },
+    {
+      "name": "花壇",
+      "triangles": 225719,
+      "calls": 28,
+      "trees_drawn": 19131
+    },
+    {
+      "name": "国際センター",
+      "triangles": 149295,
+      "calls": 21,
+      "trees_drawn": 16758
+    },
+    {
+      "name": "西公園",
+      "triangles": 104557,
+      "calls": 15,
+      "trees_drawn": 15653
+    },
+    {
+      "name": "瑞鳳殿",
+      "triangles": 150508,
+      "calls": 17,
+      "trees_drawn": 19450
+    },
+    {
+      "name": "大橋",
+      "triangles": 127769,
+      "calls": 20,
+      "trees_drawn": 19834
+    },
+    {
+      "name": "鹿落坂",
+      "triangles": 139138,
+      "calls": 14,
+      "trees_drawn": 13434
+    },
+    {
+      "name": "全体俯瞰",
+      "triangles": 272878,
+      "calls": 38,
+      "trees_drawn": 3779
+    }
+  ],
+  "trees_total": 23683,
   "note": "SwiftShader (CPU) rendering in CI: frame rate is not representative; triangle/draw-call counts are."
 }

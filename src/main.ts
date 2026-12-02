@@ -5,13 +5,14 @@ import { fetchJSON } from './assets';
 import { HeightField } from './collision';
 import { EYE_HEIGHT, FlyControls, SPEED_PRESETS } from './controls';
 import { Coordinates } from './coordinates';
-import { Environment, SUN_K, envUniforms, patchLambert } from './environment';
+import { Environment, PHOTO_NORM, SUN_K, envUniforms, patchLambert } from './environment';
 import { FeatureLayer } from './layers';
 import { Renderer } from './render';
 import { formatHours, solarPosition, sunEvent } from './sun';
 import { SUN_CARTO, Terrain, loadTexture } from './terrain';
 import type { Settings, TimePreset } from './ui';
 import { UI } from './ui';
+import { Vegetation } from './vegetation';
 import { WaterLayer } from './water';
 
 /** today's date in Japan (JST) as YYYY-MM-DD, and the current JST time in hours */
@@ -83,6 +84,8 @@ async function main(): Promise<void> {
     r.scene.add(l.group);
   }
   r.scene.add(water.group);
+  const trees = new Vegetation(meta.vegetation, PHOTO_NORM, SUN_K);
+  r.scene.add(trees.group);
   await Promise.all([water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog)]);
 
   // ---------------------------------------------------------------- controls
@@ -166,8 +169,9 @@ async function main(): Promise<void> {
   const DAY_GROUND = new THREE.Vector3(0.13, 0.13, 0.12);
   const WHITE = new THREE.Color(1, 1, 1);
   /** 通常: the real sun at the chosen date/time. Analysis modes: fixed daylight, cartographic NW light. */
+  const isRealistic = (m: Settings['mode']) => m === 'normal' || m === 'real';
   const applyLighting = (s: Settings) => {
-    const realistic = s.mode === 'normal';
+    const realistic = isRealistic(s.mode);
     env.setShadows(realistic && s.shadows);
     env.set(s.date, realistic ? s.hours : 11);
     const u = envUniforms;
@@ -201,7 +205,7 @@ async function main(): Promise<void> {
   ui.onTimePreset = (kind) => {
     if (kind === 'now') ui.set('date', nowJST().date, true);
     const h = presetHours(kind, ui.settings.date);
-    if (ui.settings.mode !== 'normal') ui.set('mode', 'normal');
+    if (!isRealistic(ui.settings.mode)) ui.set('mode', 'normal');
     ui.set('hours', h);
     const labels: Record<TimePreset, string> = { rise: '朝日', noon: '南中', golden: '夕日', set: '日没直後', now: '現在時刻' };
     ui.toast(`${labels[kind]} ${formatHours(h)}`);
@@ -210,7 +214,7 @@ async function main(): Promise<void> {
   ui.onSunsetView = () => {
     const ohashi = meta.places.find((p) => p.id === 'ohashi');
     const h = presetHours('golden', ui.settings.date);
-    if (ui.settings.mode !== 'normal') ui.set('mode', 'normal');
+    if (!isRealistic(ui.settings.mode)) ui.set('mode', 'normal');
     ui.set('hours', h);
     const L = envUniforms.uSunDir.value;
     const t = ohashi?.target ?? [-79, 22, -425];
@@ -231,7 +235,17 @@ async function main(): Promise<void> {
     roadsLow.visible = s.roads && !plain && lowRoads;
     bridges.visible = s.roads && !plain;
     water.visible = s.water;
-    terrain.setMode(s.mode === 'contour' ? 'model' : s.mode);
+    terrain.setMode(s.mode === 'contour' ? 'model' : s.mode === 'real' ? 'normal' : s.mode);
+    // 写実: trees (loaded on first use)
+    if (s.mode === 'real') {
+      if (!trees.loaded) {
+        ui.toast('樹木データを読み込み中…');
+        void trees.load().then(() => {
+          trees.visible = ui.settings.mode === 'real';
+          ui.toast(`樹木 ${trees.count.toLocaleString('ja-JP')} 本`);
+        });
+      } else trees.visible = true;
+    } else trees.visible = false;
     terrain.setContours(s.contours || s.mode === 'contour', s.contourInterval);
     applyLighting(s);
   };
@@ -278,6 +292,7 @@ async function main(): Promise<void> {
     last = now;
     controls.update(dt);
     env.update(r.camera, Math.min(dt, 0.1));
+    trees.update(r.camera);
     const p = r.camera.position;
     const ground = hf.height(p.x, p.z);
     r.updateNear(p.y - ground);
@@ -297,7 +312,7 @@ async function main(): Promise<void> {
         speed: controls.isMoving ? controls.effectiveSpeed : controls.speed,
         mode: controls.mode === 'fly' ? '自由飛行' : '地上探索',
         fps, triangles: info.triangles, calls: info.calls,
-        sun: ui.settings.mode === 'normal'
+        sun: isRealistic(ui.settings.mode)
           ? `${formatHours(env.state.hours)} 方位${env.state.azimuth.toFixed(0)}° 高度${env.state.elevation.toFixed(1)}°`
           : '（分析表示：固定光源）',
       });
@@ -308,7 +323,7 @@ async function main(): Promise<void> {
   requestAnimationFrame(loop);
 
   // expose for debugging / automated checks
-  (window as unknown as Record<string, unknown>).__app = { THREE, r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, roadsLow, bridges, buildings }, env };
+  (window as unknown as Record<string, unknown>).__app = { THREE, r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, roadsLow, bridges, buildings, trees }, env };
 }
 
 main().catch((e) => {

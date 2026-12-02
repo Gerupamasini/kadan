@@ -1,0 +1,9 @@
+{
+  "source": "Meta/WRI High Resolution Canopy Height Maps (Tolan et al. 2024), CC BY 4.0, tile 133001202",
+  "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/133001202.tif",
+  "pixel_m": 1.1943285669558747,
+  "cover_ge3m_pct": 29.0,
+  "height_p50_where_ge3m": 8.0,
+  "height_p95_where_ge3m": 17.0,
+  "height_max": 25.0
+}

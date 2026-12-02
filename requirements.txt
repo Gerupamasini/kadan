@@ -8,3 +8,4 @@ lxml>=5.0
 pyfqmr>=0.3
 mapbox_earcut>=1.0
 mapbox-vector-tile>=2.0
+rasterio>=1.3

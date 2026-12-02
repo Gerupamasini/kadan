@@ -52,6 +52,8 @@ export interface Metadata {
   minimap?: { file: string; x0: number; z0: number; width: number; height: number };
   /** orthophoto ground colour (GSI 全国最新写真) */
   photo?: { file: string; x0: number; z0: number; width: number; height: number; res_m: number; source: string };
+  /** trees of the 写実 map (see vegetation.ts) */
+  vegetation?: import('./vegetation').VegetationDesc;
   /** surface-material masks: r 石垣, g 露岩, b 擁壁 (same grid as landcover) */
   materials?: { file: string; x0: number; z0: number; width: number; height: number; channels: Record<string, string> };
   places: Place[];
