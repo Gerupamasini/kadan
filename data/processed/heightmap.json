@@ -1,0 +1,12 @@
+{
+  "file": "heightmap.bin",
+  "nx": 816,
+  "nz": 851,
+  "res": 2.0,
+  "x0": -810.0,
+  "z0": -850.0,
+  "base": 13,
+  "scale": 0.01,
+  "water_flag_bit": 15,
+  "note": "ground = DEM (DEM1A, gaps DEM5A/DEM10B); over water = water-surface level"
+}

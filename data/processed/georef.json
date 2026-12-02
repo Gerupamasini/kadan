@@ -1,0 +1,198 @@
+{
+  "image": {
+    "file": "reference/target_map.png",
+    "width": 759,
+    "height": 792,
+    "projection": "Web Mercator (EPSG:3857), north-up",
+    "transform": {
+      "zoom_ref": 16.0,
+      "X0": 14952795.737089485,
+      "Y0": 6455954.809261275,
+      "scale": 1.0853228781779856,
+      "note": "worldpx(zoom_ref) = (X0 + u*scale, Y0 + v*scale)"
+    },
+    "metres_per_pixel": 2.0357842563973048,
+    "equivalent_zoom": 15.881875698850495,
+    "corners_lonlat": {
+      "top_left": [
+        140.8521882,
+        38.2615895
+      ],
+      "top_right": [
+        140.8698642,
+        38.2615895
+      ],
+      "bottom_right": [
+        140.8698642,
+        38.2471056
+      ],
+      "bottom_left": [
+        140.8521882,
+        38.2471056
+      ]
+    },
+    "corners_plane": {
+      "top_left": [
+        1650.0,
+        -192975.38
+      ],
+      "top_right": [
+        3196.85,
+        -192974.92
+      ],
+      "bottom_right": [
+        3197.48,
+        -194582.49
+      ],
+      "bottom_left": [
+        1650.33,
+        -194582.95
+      ]
+    },
+    "centre_lonlat": [
+      140.8610261776347,
+      38.254347918838135
+    ]
+  },
+  "fit": {
+    "method": "1) max IoU of image water mask vs OSM water polygons, 2) refined by truncated chamfer distance of OSM road centrelines to image road pixels",
+    "river_iou": 0.5553109421054547,
+    "road_chamfer_px": 0.4248946791294378,
+    "road_chamfer_m": 0.8649938983986939,
+    "river_fit": [
+      14952793.032749465,
+      6455953.54211813,
+      1.0873583335977122
+    ],
+    "road_fit": [
+      14952795.737089485,
+      6455954.809261275,
+      1.0853228781779856
+    ],
+    "river_vs_road_offset_px": 2.751704041850164,
+    "anisotropy_sy_over_sx": 0.9999134891667373,
+    "anisotropy_river": 1.0000045776413582,
+    "validation": [
+      {
+        "name": "国際センター駅",
+        "image_px": [
+          197.0,
+          75.0
+        ],
+        "osm_lonlat": [
+          140.8567785,
+          38.2602515
+        ],
+        "image_lonlat": [
+          140.85677602593512,
+          38.26021805304161
+        ],
+        "residual_m": 3.7,
+        "used_for_fit": true
+      },
+      {
+        "name": "大町西公園駅",
+        "image_px": [
+          499.0,
+          140.0
+        ],
+        "osm_lonlat": [
+          140.8644629,
+          38.2589973
+        ],
+        "image_lonlat": [
+          140.86380915367909,
+          38.25902943487548
+        ],
+        "residual_m": 57.3,
+        "used_for_fit": true
+      },
+      {
+        "name": "仙台市博物館",
+        "image_px": [
+          188.5,
+          299.0
+        ],
+        "osm_lonlat": [
+          140.85674622857144,
+          38.25605063333334
+        ],
+        "image_lonlat": [
+          140.8565780736642,
+          38.25612181001568
+        ],
+        "residual_m": 16.7,
+        "used_for_fit": false
+      },
+      {
+        "name": "仙台城跡(青葉城址)",
+        "image_px": [
+          194.5,
+          465.0
+        ],
+        "osm_lonlat": [
+          140.8562825,
+          38.25266784489796
+        ],
+        "image_lonlat": [
+          140.85671780467896,
+          38.25308605236457
+        ],
+        "residual_m": 60.1,
+        "used_for_fit": false
+      },
+      {
+        "name": "瑞鳳殿",
+        "image_px": [
+          622.5,
+          608.0
+        ],
+        "osm_lonlat": [
+          140.8661876,
+          38.2507946
+        ],
+        "image_lonlat": [
+          140.86668528373326,
+          38.25047081005677
+        ],
+        "residual_m": 56.5,
+        "used_for_fit": false
+      },
+      {
+        "name": "仙臺大神宮",
+        "image_px": [
+          575.5,
+          188.0
+        ],
+        "osm_lonlat": [
+          140.8655762,
+          38.2581805
+        ],
+        "image_lonlat": [
+          140.86559072411745,
+          38.258151673593844
+        ],
+        "residual_m": 3.4,
+        "used_for_fit": false
+      }
+    ]
+  },
+  "plane": {
+    "epsg": 6678,
+    "bounds": [
+      1610.0,
+      -194630.0,
+      3240.0,
+      -192930.0
+    ],
+    "margin_m": 40.0,
+    "origin": [
+      2420,
+      -193780
+    ],
+    "origin_lonlat": [
+      140.8609843158052,
+      38.2543383178123
+    ]
+  }
+}

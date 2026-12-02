@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/raw/
+data/processed/*.npy
+.DS_Store
+*.log
+__pycache__/

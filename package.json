@@ -1,0 +1,22 @@
+{
+  "name": "sendai-hirose-terrain",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lightweight 3D terrain explorer of the Hirose River area, Sendai (GSI DEM1A + OSM)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "data": "python3 scripts/build_all.py"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}

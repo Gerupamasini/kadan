@@ -1,0 +1,47 @@
+{
+  "crs": "EPSG:6678",
+  "res": 1.0,
+  "nx": 1631,
+  "ny": 1701,
+  "xmin": 1610.0,
+  "ymax": -192930.0,
+  "xmax": 3240.0,
+  "ymin": -194630.0,
+  "registration": "node (i,j): x = xmin + j*res, y = ymax - i*res",
+  "source_codes": {
+    "1": "DEM1A",
+    "2": "DEM5A",
+    "3": "DEM5B",
+    "4": "DEM5C",
+    "5": "DEM10B"
+  },
+  "layers": {
+    "DEM1A": {
+      "available": true,
+      "zoom": 17,
+      "nodes_used": 2641467,
+      "fraction": 0.9521095355961491,
+      "layer_valid_fraction": 0.9521095355961491
+    },
+    "DEM5A": {
+      "available": true,
+      "zoom": 15,
+      "nodes_used": 11372,
+      "fraction": 0.004099006210866692,
+      "layer_valid_fraction": 0.9547887400602163
+    },
+    "DEM5B": {
+      "available": false
+    },
+    "DEM5C": {
+      "available": false
+    },
+    "DEM10B": {
+      "available": true,
+      "zoom": 14,
+      "nodes_used": 121492,
+      "fraction": 0.04379145819298418,
+      "layer_valid_fraction": 1.0
+    }
+  }
+}

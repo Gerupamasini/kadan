@@ -1,0 +1,146 @@
+{
+  "asset": {
+    "file": "buildings.bin",
+    "bytes": 977372,
+    "meshes": [
+      {
+        "name": "r00",
+        "offset": [
+          -834.82,
+          27.71,
+          -865.71
+        ],
+        "step": 0.014,
+        "vertexCount": 5165,
+        "indexCount": 8325,
+        "bbox": [
+          -834.82,
+          27.72,
+          -865.71,
+          8.43,
+          83.3,
+          1.41
+        ],
+        "position": [
+          0,
+          "u16"
+        ],
+        "normal": [
+          30992,
+          "i8"
+        ],
+        "index": [
+          46488,
+          "u16"
+        ]
+      },
+      {
+        "name": "r10",
+        "offset": [
+          -2.16,
+          21.44,
+          -864.37
+        ],
+        "step": 0.014,
+        "vertexCount": 33590,
+        "indexCount": 54222,
+        "bbox": [
+          -2.16,
+          21.44,
+          -864.37,
+          831.08,
+          127.48,
+          5.05
+        ],
+        "position": [
+          63140,
+          "u16"
+        ],
+        "normal": [
+          264680,
+          "i8"
+        ],
+        "index": [
+          365452,
+          "u16"
+        ]
+      },
+      {
+        "name": "r01",
+        "offset": [
+          -758.59,
+          23.63,
+          -7.46
+        ],
+        "step": 0.014,
+        "vertexCount": 4485,
+        "indexCount": 7377,
+        "bbox": [
+          -758.59,
+          23.64,
+          -7.46,
+          -80.62,
+          162.9,
+          860.42
+        ],
+        "position": [
+          473896,
+          "u16"
+        ],
+        "normal": [
+          500808,
+          "i8"
+        ],
+        "index": [
+          514264,
+          "u16"
+        ]
+      },
+      {
+        "name": "r11",
+        "offset": [
+          23.69,
+          19.91,
+          -10.62
+        ],
+        "step": 0.014,
+        "vertexCount": 36605,
+        "indexCount": 59451,
+        "bbox": [
+          23.69,
+          19.92,
+          -10.62,
+          848.1,
+          116.35,
+          855.67
+        ],
+        "position": [
+          529020,
+          "u16"
+        ],
+        "normal": [
+          748652,
+          "i8"
+        ],
+        "index": [
+          858468,
+          "u16"
+        ]
+      }
+    ]
+  },
+  "stats": {
+    "plateau": 2312,
+    "osm_fallback": 80,
+    "parts": 2392,
+    "triangles": 43125,
+    "height_median_m": 6.9,
+    "height_max_m": 88.4,
+    "plateau_ground_agreement_median_m": -0.36,
+    "plateau_ground_within_1m_pct": 85.0
+  },
+  "sources": [
+    "PLATEAU 仙台市 2024 (LOD1)",
+    "OpenStreetMap (fallback)"
+  ]
+}

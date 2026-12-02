@@ -1,0 +1,551 @@
+{
+  "asset": {
+    "file": "bridges.bin",
+    "bytes": 194088,
+    "meshes": [
+      {
+        "name": "bridges",
+        "offset": [
+          -797.86,
+          23.83,
+          -857.9
+        ],
+        "step": 0.025,
+        "vertexCount": 13048,
+        "indexCount": 38328,
+        "bbox": [
+          -797.86,
+          23.84,
+          -857.89,
+          769.09,
+          117.22,
+          512.9
+        ],
+        "position": [
+          0,
+          "u16"
+        ],
+        "normal": [
+          78288,
+          "i8"
+        ],
+        "index": [
+          117432,
+          "u16"
+        ]
+      }
+    ]
+  },
+  "bridges": [
+    {
+      "osm_id": 38812565,
+      "name": "大橋",
+      "class": "tertiary",
+      "length_m": 117.2,
+      "width_m": 9.0,
+      "deck_end_m": [
+        34.4,
+        33.34
+      ],
+      "deck_max_m": 35.15,
+      "min_clearance_over_ground_m_interior": 4.78,
+      "max_clearance_over_water_m": 10.18,
+      "over_water": true
+    },
+    {
+      "osm_id": 104110973,
+      "name": "評定河原橋",
+      "class": "tertiary",
+      "length_m": 109.0,
+      "width_m": 9.0,
+      "deck_end_m": [
+        26.29,
+        25.43
+      ],
+      "deck_max_m": 26.29,
+      "min_clearance_over_ground_m_interior": 4.53,
+      "max_clearance_over_water_m": 7.65,
+      "over_water": true
+    },
+    {
+      "osm_id": 104110977,
+      "name": "霊屋橋",
+      "class": "tertiary",
+      "length_m": 64.6,
+      "width_m": 9.0,
+      "deck_end_m": [
+        25.46,
+        25.57
+      ],
+      "deck_max_m": 25.58,
+      "min_clearance_over_ground_m_interior": 5.55,
+      "max_clearance_over_water_m": 8.92,
+      "over_water": true
+    },
+    {
+      "osm_id": 104111929,
+      "name": "仙台西道路",
+      "class": "motorway",
+      "length_m": 49.7,
+      "width_m": 20.0,
+      "deck_end_m": [
+        27.62,
+        27.44
+      ],
+      "deck_max_m": 28.6,
+      "min_clearance_over_ground_m_interior": 0.01,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 104111930,
+      "name": "仙台西道路",
+      "class": "motorway",
+      "length_m": 25.0,
+      "width_m": 20.0,
+      "deck_end_m": [
+        25.22,
+        27.5
+      ],
+      "deck_max_m": 28.25,
+      "min_clearance_over_ground_m_interior": 0.07,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 104111932,
+      "name": "仙台西道路",
+      "class": "motorway",
+      "length_m": 60.3,
+      "width_m": 20.0,
+      "deck_end_m": [
+        27.5,
+        27.62
+      ],
+      "deck_max_m": 28.51,
+      "min_clearance_over_ground_m_interior": -0.0,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 104111936,
+      "name": "仙台西道路",
+      "class": "motorway_link",
+      "length_m": 75.8,
+      "width_m": 7.0,
+      "deck_end_m": [
+        25.2,
+        32.1
+      ],
+      "deck_max_m": 32.1,
+      "min_clearance_over_ground_m_interior": 2.52,
+      "max_clearance_over_water_m": 6.53,
+      "over_water": true
+    },
+    {
+      "osm_id": 104112624,
+      "name": "",
+      "class": "tertiary",
+      "length_m": 162.5,
+      "width_m": 9.0,
+      "deck_end_m": [
+        30.41,
+        27.62
+      ],
+      "deck_max_m": 33.17,
+      "min_clearance_over_ground_m_interior": 0.0,
+      "max_clearance_over_water_m": 5.17,
+      "over_water": true
+    },
+    {
+      "osm_id": 172959102,
+      "name": "仙台西道路",
+      "class": "motorway",
+      "length_m": 76.1,
+      "width_m": 20.0,
+      "deck_end_m": [
+        25.2,
+        32.15
+      ],
+      "deck_max_m": 32.15,
+      "min_clearance_over_ground_m_interior": 2.51,
+      "max_clearance_over_water_m": 6.43,
+      "over_water": true
+    },
+    {
+      "osm_id": 368999512,
+      "name": "",
+      "class": "path",
+      "length_m": 46.0,
+      "width_m": 1.6,
+      "deck_end_m": [
+        45.3,
+        43.96
+      ],
+      "deck_max_m": 49.45,
+      "min_clearance_over_ground_m_interior": 4.71,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 368999520,
+      "name": "",
+      "class": "footway",
+      "length_m": 4.6,
+      "width_m": 2.0,
+      "deck_end_m": [
+        44.27,
+        44.35
+      ],
+      "deck_max_m": 45.18,
+      "min_clearance_over_ground_m_interior": -0.0,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 368999521,
+      "name": "仙台西道路",
+      "class": "motorway",
+      "length_m": 75.5,
+      "width_m": 20.0,
+      "deck_end_m": [
+        31.16,
+        25.22
+      ],
+      "deck_max_m": 31.16,
+      "min_clearance_over_ground_m_interior": 2.57,
+      "max_clearance_over_water_m": 5.83,
+      "over_water": true
+    },
+    {
+      "osm_id": 368999523,
+      "name": "",
+      "class": "path",
+      "length_m": 28.0,
+      "width_m": 1.6,
+      "deck_end_m": [
+        44.27,
+        44.26
+      ],
+      "deck_max_m": 50.01,
+      "min_clearance_over_ground_m_interior": 3.23,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 368999525,
+      "name": "",
+      "class": "path",
+      "length_m": 40.2,
+      "width_m": 1.6,
+      "deck_end_m": [
+        44.16,
+        44.23
+      ],
+      "deck_max_m": 49.94,
+      "min_clearance_over_ground_m_interior": 3.98,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 368999526,
+      "name": "",
+      "class": "path",
+      "length_m": 63.2,
+      "width_m": 1.6,
+      "deck_end_m": [
+        44.36,
+        44.18
+      ],
+      "deck_max_m": 49.88,
+      "min_clearance_over_ground_m_interior": 4.69,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 369359006,
+      "name": "",
+      "class": "path",
+      "length_m": 21.5,
+      "width_m": 1.6,
+      "deck_end_m": [
+        38.95,
+        39.05
+      ],
+      "deck_max_m": 44.58,
+      "min_clearance_over_ground_m_interior": 4.7,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 369359015,
+      "name": "",
+      "class": "path",
+      "length_m": 107.8,
+      "width_m": 1.6,
+      "deck_end_m": [
+        25.92,
+        25.45
+      ],
+      "deck_max_m": 25.92,
+      "min_clearance_over_ground_m_interior": 4.58,
+      "max_clearance_over_water_m": 7.31,
+      "over_water": true
+    },
+    {
+      "osm_id": 384659298,
+      "name": "仙台市地下鉄東西線",
+      "class": "subway",
+      "length_m": 398.8,
+      "width_m": 9.0,
+      "deck_end_m": [
+        41.06,
+        43.68
+      ],
+      "deck_max_m": 44.52,
+      "min_clearance_over_ground_m_interior": 9.85,
+      "max_clearance_over_water_m": 17.68,
+      "over_water": true
+    },
+    {
+      "osm_id": 657457025,
+      "name": "仙台西道路",
+      "class": "motorway",
+      "length_m": 24.4,
+      "width_m": 20.0,
+      "deck_end_m": [
+        27.44,
+        25.2
+      ],
+      "deck_max_m": 28.29,
+      "min_clearance_over_ground_m_interior": 0.2,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 657457026,
+      "name": "仙台西道路",
+      "class": "motorway_link",
+      "length_m": 75.4,
+      "width_m": 7.0,
+      "deck_end_m": [
+        31.54,
+        25.22
+      ],
+      "deck_max_m": 31.54,
+      "min_clearance_over_ground_m_interior": 2.61,
+      "max_clearance_over_water_m": 6.16,
+      "over_water": true
+    },
+    {
+      "osm_id": 717045163,
+      "name": "竜ノ口橋",
+      "class": "service",
+      "length_m": 15.8,
+      "width_m": 3.5,
+      "deck_end_m": [
+        26.27,
+        26.24
+      ],
+      "deck_max_m": 27.07,
+      "min_clearance_over_ground_m_interior": -0.11,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 760398274,
+      "name": "八木山橋",
+      "class": "tertiary",
+      "length_m": 116.1,
+      "width_m": 9.0,
+      "deck_end_m": [
+        96.78,
+        90.22
+      ],
+      "deck_max_m": 96.8,
+      "min_clearance_over_ground_m_interior": 8.94,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 837660499,
+      "name": "大橋",
+      "class": "footway",
+      "length_m": 117.7,
+      "width_m": 2.0,
+      "deck_end_m": [
+        34.59,
+        34.33
+      ],
+      "deck_max_m": 35.21,
+      "min_clearance_over_ground_m_interior": 4.88,
+      "max_clearance_over_water_m": 10.28,
+      "over_water": true
+    },
+    {
+      "osm_id": 837660502,
+      "name": "大橋",
+      "class": "footway",
+      "length_m": 117.1,
+      "width_m": 2.0,
+      "deck_end_m": [
+        34.89,
+        33.71
+      ],
+      "deck_max_m": 35.06,
+      "min_clearance_over_ground_m_interior": 4.75,
+      "max_clearance_over_water_m": 10.66,
+      "over_water": true
+    },
+    {
+      "osm_id": 838355041,
+      "name": "",
+      "class": "footway",
+      "length_m": 139.9,
+      "width_m": 2.0,
+      "deck_end_m": [
+        29.94,
+        27.72
+      ],
+      "deck_max_m": 32.96,
+      "min_clearance_over_ground_m_interior": 1.68,
+      "max_clearance_over_water_m": 4.41,
+      "over_water": true
+    },
+    {
+      "osm_id": 838355109,
+      "name": "",
+      "class": "tertiary",
+      "length_m": 146.0,
+      "width_m": 9.0,
+      "deck_end_m": [
+        27.73,
+        31.43
+      ],
+      "deck_max_m": 32.99,
+      "min_clearance_over_ground_m_interior": 0.07,
+      "max_clearance_over_water_m": 5.88,
+      "over_water": true
+    },
+    {
+      "osm_id": 838355112,
+      "name": "",
+      "class": "footway",
+      "length_m": 169.5,
+      "width_m": 2.0,
+      "deck_end_m": [
+        30.29,
+        29.8
+      ],
+      "deck_max_m": 33.32,
+      "min_clearance_over_ground_m_interior": 1.57,
+      "max_clearance_over_water_m": 5.09,
+      "over_water": true
+    },
+    {
+      "osm_id": 862066439,
+      "name": "仙台市地下鉄東西線",
+      "class": "subway",
+      "length_m": 397.7,
+      "width_m": 9.0,
+      "deck_end_m": [
+        41.07,
+        43.61
+      ],
+      "deck_max_m": 44.47,
+      "min_clearance_over_ground_m_interior": 9.83,
+      "max_clearance_over_water_m": 17.68,
+      "over_water": true
+    },
+    {
+      "osm_id": 1050193772,
+      "name": "八木山橋",
+      "class": "footway",
+      "length_m": 116.1,
+      "width_m": 2.0,
+      "deck_end_m": [
+        93.69,
+        96.36
+      ],
+      "deck_max_m": 96.74,
+      "min_clearance_over_ground_m_interior": 7.5,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 1088714908,
+      "name": "浦安𣘺",
+      "class": "path",
+      "length_m": 13.4,
+      "width_m": 1.6,
+      "deck_end_m": [
+        116.33,
+        116.25
+      ],
+      "deck_max_m": 117.22,
+      "min_clearance_over_ground_m_interior": 0.02,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 1216184172,
+      "name": "",
+      "class": "footway",
+      "length_m": 64.5,
+      "width_m": 2.0,
+      "deck_end_m": [
+        25.5,
+        24.98
+      ],
+      "deck_max_m": 25.5,
+      "min_clearance_over_ground_m_interior": 5.37,
+      "max_clearance_over_water_m": 8.63,
+      "over_water": true
+    },
+    {
+      "osm_id": 1216184173,
+      "name": "",
+      "class": "footway",
+      "length_m": 64.7,
+      "width_m": 2.0,
+      "deck_end_m": [
+        24.84,
+        25.64
+      ],
+      "deck_max_m": 25.64,
+      "min_clearance_over_ground_m_interior": 5.22,
+      "max_clearance_over_water_m": 8.95,
+      "over_water": true
+    },
+    {
+      "osm_id": 1377980342,
+      "name": "",
+      "class": "footway",
+      "length_m": 15.0,
+      "width_m": 2.0,
+      "deck_end_m": [
+        41.8,
+        40.92
+      ],
+      "deck_max_m": 42.63,
+      "min_clearance_over_ground_m_interior": 0.05,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 1532578602,
+      "name": "",
+      "class": "footway",
+      "length_m": 9.1,
+      "width_m": 2.0,
+      "deck_end_m": [
+        56.53,
+        56.58
+      ],
+      "deck_max_m": 57.43,
+      "min_clearance_over_ground_m_interior": -0.0,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    }
+  ]
+}
