@@ -35,6 +35,9 @@ npm run build
 npm run preview
 ```
 
+**GitHub Pages**：`.github/workflows/jekyll-gh-pages.yml` が、このブランチへの push ごとに `npm ci` → `npm run build` を実行し、`dist/` を Pages に公開します（公開先 `https://gerupamasini.github.io/kadan/`）。
+Jekyll などでリポジトリ直下をそのまま公開すると、開発用の `index.html` が配信されて読み込み画面のまま止まります。
+
 `dist/` が静的サイト一式です（バックエンド不要）。`.bin` を配信できない環境（一般的な Web ファイル形式しか置けないホスティング等）向けには、
 `python3 scripts/package_artifact.py` でバイナリを Base64 テキストにした配布物（`build/artifact/`）を作れます。Cloudflare Pages ではビルドコマンド `npm run build`、出力ディレクトリ `dist` を指定します（`public/_headers` でアセットにキャッシュヘッダを付与）。
 生成済みデータ（`public/assets/`）はリポジトリに含まれているため、Python 側の処理を実行しなくても起動できます。
