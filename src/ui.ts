@@ -1,6 +1,7 @@
 import type { Metadata, Place } from './assets';
 import { assetUrl } from './assets';
 import { SPEED_MAX, SPEED_MIN, SPEED_PRESETS } from './controls';
+import { formatHours } from './sun';
 
 export type DisplayMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope' | 'contour';
 
@@ -15,7 +16,13 @@ export interface Settings {
   contours: boolean;
   contourInterval: number;
   mode: DisplayMode;
+  /** local date (JST) 'YYYY-MM-DD' and time (h) of the sun */
+  date: string;
+  hours: number;
+  shadows: boolean;
 }
+
+export type TimePreset = 'rise' | 'noon' | 'golden' | 'set' | 'now';
 
 export interface HudData {
   lon: number;
@@ -28,6 +35,7 @@ export interface HudData {
   fps: number;
   triangles: number;
   calls: number;
+  sun?: string;
 }
 
 type Listener = (s: Settings, changed: keyof Settings) => void;
@@ -59,6 +67,8 @@ export class UI {
   onPlace?: (p: Place) => void;
   onTeleportLonLat?: (lon: number, lat: number) => void;
   onMinimapClick?: (x: number, z: number) => void;
+  onTimePreset?: (kind: TimePreset) => void;
+  onSunsetView?: () => void;
 
   constructor(readonly meta: Metadata, initial: Settings) {
     this.settings = { ...initial };
@@ -84,7 +94,7 @@ export class UI {
   private buildHud(): void {
     const hud = $('#hud');
     const rows: [string, string][] = [
-      ['pos', '現在地'], ['camY', 'カメラ標高'], ['ground', '地表標高'], ['agl', '対地高度'],
+      ['pos', '現在地'], ['sun', '時刻・太陽'], ['camY', 'カメラ標高'], ['ground', '地表標高'], ['agl', '対地高度'],
       ['speed', '移動速度'], ['mode', '移動モード'], ['fps', 'FPS'], ['tris', '三角形'], ['calls', '描画コール'],
     ];
     for (const [k, label] of rows) {
@@ -105,6 +115,7 @@ export class UI {
     h.fps.textContent = d.fps.toFixed(0);
     h.tris.textContent = d.triangles.toLocaleString('ja-JP');
     h.calls.textContent = String(d.calls);
+    h.sun.textContent = d.sun ?? '-';
   }
 
   // ------------------------------------------------------------------ settings panel
@@ -122,6 +133,17 @@ export class UI {
         <label class="chk"><input type="checkbox" id="s-water"> 河川</label>
         <label class="chk"><input type="checkbox" id="s-contours"> 等高線
           <select id="s-interval"><option value="5">5 m</option><option value="10">10 m</option><option value="20">20 m</option></select></label>
+      </section>
+      <section>
+        <h3>時刻・太陽（仙台）</h3>
+        <div class="time-row"><input type="date" id="s-date"><span id="v-time"></span></div>
+        <input type="range" id="s-time" min="0" max="1440" step="5" aria-label="時刻">
+        <div class="presets tp">
+          <button data-t="rise">朝日</button><button data-t="noon">正午</button><button data-t="golden">夕日</button><button data-t="set">日没</button><button data-t="now">現在</button>
+        </div>
+        <button id="sunset-view" class="wide">夕日を見る（大橋から青葉山）</button>
+        <label class="chk"><input type="checkbox" id="s-shadows"> 地形の影</label>
+        <div class="note" id="time-note">時刻・太陽は「通常」モードで反映されます</div>
       </section>
       <section>
         <h3>移動</h3>
@@ -162,6 +184,17 @@ export class UI {
     $<HTMLInputElement>('#s-dist').addEventListener('input', (ev) => this.set('drawDistance', Number((ev.target as HTMLInputElement).value)));
     $<HTMLSelectElement>('#s-res').addEventListener('change', (ev) => this.set('resolution', Number((ev.target as HTMLSelectElement).value)));
     $<HTMLSelectElement>('#s-quality').addEventListener('change', (ev) => this.set('quality', (ev.target as HTMLSelectElement).value));
+    $<HTMLInputElement>('#s-date').addEventListener('change', (ev) => {
+      const v = (ev.target as HTMLInputElement).value;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) this.set('date', v);
+    });
+    $<HTMLInputElement>('#s-time').addEventListener('input', (ev) => this.set('hours', Number((ev.target as HTMLInputElement).value) / 60));
+    $('.tp', p).addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest('button');
+      if (b) this.onTimePreset?.(b.dataset.t as TimePreset);
+    });
+    $('#sunset-view').addEventListener('click', () => this.onSunsetView?.());
+    $<HTMLInputElement>('#s-shadows').addEventListener('change', (ev) => this.set('shadows', (ev.target as HTMLInputElement).checked));
 
     const places = $('#places');
     for (const pl of [...this.meta.places]) {
@@ -204,6 +237,11 @@ export class UI {
     $('#v-dist').textContent = `${(s.drawDistance / 1000).toFixed(1)} km`;
     $<HTMLSelectElement>('#s-res').value = String(s.resolution);
     $<HTMLSelectElement>('#s-quality').value = s.quality;
+    $<HTMLInputElement>('#s-date').value = s.date;
+    $<HTMLInputElement>('#s-time').value = String(Math.round(s.hours * 60));
+    $('#v-time').textContent = formatHours(s.hours);
+    $<HTMLInputElement>('#s-shadows').checked = s.shadows;
+    $('#time-note').style.display = s.mode === 'normal' ? 'none' : '';
   }
 
   // ------------------------------------------------------------------ legend

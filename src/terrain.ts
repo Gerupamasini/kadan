@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BundleDesc, Metadata } from './assets';
 import { applyQuantisation, assetUrl, buildGeometry, fetchBinary } from './assets';
+import { ENV_GLSL, PHOTO_NORM, envUniforms } from './environment';
 
 export type ColorMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope';
 const MODE_ID: Record<ColorMode, number> = { normal: 0, model: 1, elevation: 2, slope: 3, landcover: 4 };
@@ -26,6 +27,7 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
+  ${ENV_GLSL}
   uniform int uMode;
   uniform bool uContours;
   uniform float uContourInterval;
@@ -33,6 +35,9 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uSky;
   uniform vec3 uGround;
   uniform float uSun;
+  uniform vec3 uSunCol;
+  uniform float uUseShadow;
+  uniform float uPhotoNorm;
   uniform sampler2D uPhoto;
   uniform bool uHasPhoto;
   uniform vec4 uPhotoRect;   // x0, z0, width, height (world)
@@ -43,9 +48,6 @@ const fragmentShader = /* glsl */ `
   uniform vec4 uLcRect;      // landcover & material rect
   uniform vec4 uFrame;       // target image footprint x0, z0, x1, z1
   uniform vec2 uElev;        // min, max elevation
-  uniform vec3 uFogColor;
-  uniform float uFogNear;
-  uniform float uFogFar;
   varying vec3 vWorldPos;
   varying vec3 vNormal;
 
@@ -170,26 +172,26 @@ const fragmentShader = /* glsl */ `
     float slopeDeg = degrees(acos(clamp(fn.y, 0.0, 1.0)));
     vec2 uvLc = vec2((vWorldPos.x - uLcRect.x) / uLcRect.z, (vWorldPos.z - uLcRect.y) / uLcRect.w);
 
-    float ndl = max(dot(n, uLightDir), 0.0);
+    float sh = uUseShadow > 0.5 ? sunShadow(vWorldPos) : 1.0;
+    float ndl = max(dot(n, uLightDir), 0.0) * sh;
     vec3 hemi = mix(uGround, uSky, n.y * 0.5 + 0.5);
-    vec3 lambert = hemi + uSun * ndl;
+    vec3 lambert = hemi + uSunCol * uSun * ndl;
     vec3 col;
 
     if (uMode == 0) {
-      // --- photo-realistic: orthophoto + relief light consistent with the photo's sun
+      // --- photo-realistic: orthophoto under the current sun and sky (unchanged under the photo's own light)
       vec3 photo = lin(vec3(0.86, 0.85, 0.82));
       if (uHasPhoto) {
         vec2 uv = vec2((vWorldPos.x - uPhotoRect.x) / uPhotoRect.z, (vWorldPos.z - uPhotoRect.y) / uPhotoRect.w);
         photo = texture2D(uPhoto, uv).rgb;
       }
-      float flat0 = 0.70 + 0.42 * uLightDir.y;
-      col = photo * (0.70 + 0.42 * ndl) / flat0;
+      col = photo * lambert / uPhotoNorm;
       if (uHasMat) {
         vec3 m = texture2D(uMat, uvLc).rgb;
         vec3 ps = pow(max(photo, 1e-4), vec3(1.0 / 2.2));
         float veg = smoothstep(0.015, 0.10, (2.0 * ps.g - ps.r - ps.b) / (ps.r + ps.g + ps.b + 1e-3));
         vec3 rn = normalize(mix(n, fn, 0.2));
-        vec3 rl = hemi + uSun * max(dot(rn, uLightDir), 0.0);
+        vec3 rl = hemi + uSunCol * uSun * max(dot(rn, uLightDir), 0.0) * sh;
         // gate by the smooth (vertex-normal) slope so material boundaries do not follow triangle edges
         float sSlope = degrees(acos(clamp(n.y, 0.0, 1.0)));
         float wStone = m.r * smoothstep(26.0, 40.0, sSlope);
@@ -220,9 +222,7 @@ const fragmentShader = /* glsl */ `
     bool outside = vWorldPos.x < uFrame.x || vWorldPos.x > uFrame.z || vWorldPos.z < uFrame.y || vWorldPos.z > uFrame.w;
     if (outside) col *= 0.82;
 
-    float dist = length(vWorldPos - cameraPosition);
-    float fog = smoothstep(uFogNear, uFogFar, dist);
-    gl_FragColor = vec4(mix(col, uFogColor, fog), 1.0);
+    gl_FragColor = vec4(applyAtmosphere(col, vWorldPos), 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -254,6 +254,10 @@ export class Terrain {
         uSky: { value: new THREE.Vector3(0.42, 0.43, 0.45) },
         uGround: { value: new THREE.Vector3(0.13, 0.13, 0.12) },
         uSun: { value: 0.88 },
+        uSunCol: { value: new THREE.Color(1, 1, 1) },
+        uUseShadow: { value: 1 },
+        uPhotoNorm: { value: PHOTO_NORM },
+        ...envUniforms,
         uPhoto: { value: null },
         uHasPhoto: { value: false },
         uPhotoRect: { value: new THREE.Vector4(ph?.x0 ?? 0, ph?.z0 ?? 0, ph?.width ?? 1, ph?.height ?? 1) },
@@ -264,9 +268,6 @@ export class Terrain {
         uLcRect: { value: new THREE.Vector4(lc?.x0 ?? 0, lc?.z0 ?? 0, lc?.width ?? 1, lc?.height ?? 1) },
         uFrame: { value: new THREE.Vector4(Math.min(...fx), Math.min(...fz), Math.max(...fx), Math.max(...fz)) },
         uElev: { value: new THREE.Vector2(e.min, e.max) },
-        uFogColor: { value: new THREE.Color(0xdde6ee) },
-        uFogNear: { value: 2500 },
-        uFogFar: { value: 4000 },
       },
     });
   }
@@ -311,19 +312,23 @@ export class Terrain {
 
   setMode(mode: ColorMode): void {
     this.material.uniforms.uMode.value = MODE_ID[mode];
-    (this.material.uniforms.uLightDir.value as THREE.Vector3).copy(mode === 'normal' ? SUN_PHOTO : SUN_CARTO);
     if (mode === 'landcover') void this.ensureLandcover();
+  }
+
+  /** direct light (towards the light), its colour x irradiance, sky / ground ambient, terrain shadows */
+  setLighting(dir: THREE.Vector3, color: THREE.Color, sun: number, sky: THREE.Vector3, ground: THREE.Vector3, shadows: boolean): void {
+    const u = this.material.uniforms;
+    (u.uLightDir.value as THREE.Vector3).copy(dir);
+    (u.uSunCol.value as THREE.Color).copy(color);
+    u.uSun.value = sun;
+    (u.uSky.value as THREE.Vector3).copy(sky);
+    (u.uGround.value as THREE.Vector3).copy(ground);
+    u.uUseShadow.value = shadows ? 1 : 0;
   }
 
   setContours(on: boolean, interval: number): void {
     this.material.uniforms.uContours.value = on;
     this.material.uniforms.uContourInterval.value = interval;
-  }
-
-  setFog(near: number, far: number, color: THREE.Color): void {
-    this.material.uniforms.uFogNear.value = near;
-    this.material.uniforms.uFogFar.value = far;
-    (this.material.uniforms.uFogColor.value as THREE.Color).copy(color);
   }
 
   triangleCount(name = this.current): number {

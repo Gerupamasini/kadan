@@ -27,6 +27,8 @@ export interface Place {
   pos: [number, number, number];
   yaw: number;
   pitch: number;
+  /** point the camera looks at (world), when defined */
+  target?: [number, number, number];
 }
 
 export interface Metadata {

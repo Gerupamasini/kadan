@@ -113,6 +113,9 @@ const OUT = path.join(__dirname, '..', 'data', 'processed');
     for (const id of ['hud', 'panel', 'legend', 'start-hint', 'toast']) document.getElementById(id).style.display = 'none';
     ui.set('buildings', false);
     ui.set('roads', false);
+    ui.set('hours', 12);
+    // flat blue water so validate_data.py can find the river by colour (after any lighting update)
+    a.layers.water.setStyle(false, new THREE.Vector3(0, 1, 0));
     const f = meta.image_frame_world;
     const x0 = (f[0][0] + f[3][0]) / 2, x1 = (f[1][0] + f[2][0]) / 2;
     const z0 = (f[0][1] + f[1][1]) / 2, z1 = (f[2][1] + f[3][1]) / 2;

@@ -1,58 +1,58 @@
 {
   "url": "http://localhost:4173/",
-  "load_ms_swiftshader": 240,
-  "transferred_bytes": 6444464,
+  "load_ms_swiftshader": 320,
+  "transferred_bytes": 6451692,
   "console_errors": [],
   "views": [
     {
       "name": "初期位置",
-      "triangles": 263112,
-      "calls": 28
+      "triangles": 265320,
+      "calls": 29
     },
     {
       "name": "仙台城址",
-      "triangles": 204855,
-      "calls": 20
+      "triangles": 207063,
+      "calls": 21
     },
     {
       "name": "川内追廻",
-      "triangles": 233118,
-      "calls": 24
+      "triangles": 235326,
+      "calls": 25
     },
     {
       "name": "花壇",
-      "triangles": 200801,
-      "calls": 20
+      "triangles": 203009,
+      "calls": 21
     },
     {
       "name": "国際センター",
-      "triangles": 126501,
-      "calls": 16
+      "triangles": 128709,
+      "calls": 17
     },
     {
       "name": "西公園",
-      "triangles": 94371,
-      "calls": 11
-    },
-    {
-      "name": "瑞鳳殿",
-      "triangles": 132284,
+      "triangles": 96579,
       "calls": 12
     },
     {
+      "name": "瑞鳳殿",
+      "triangles": 134492,
+      "calls": 13
+    },
+    {
       "name": "大橋",
-      "triangles": 115571,
-      "calls": 15
+      "triangles": 117779,
+      "calls": 16
     },
     {
       "name": "鹿落坂",
-      "triangles": 123070,
-      "calls": 10
+      "triangles": 125278,
+      "calls": 11
     },
     {
       "name": "全体俯瞰",
-      "triangles": 263112,
-      "calls": 28
+      "triangles": 265320,
+      "calls": 29
     }
   ],
   "movement": {

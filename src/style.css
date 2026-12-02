@@ -125,3 +125,13 @@ body.drag-look #app canvas:active { cursor: grabbing; }
   #minimap canvas { width: 150px; height: 157px; }
   #panel section { padding: 6px 0 7px; }
 }
+
+/* time of day */
+.time-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.time-row input[type=date] { font-size: 12px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; }
+#v-time { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; }
+#s-time { width: 100%; margin: 2px 0 4px; }
+.presets.tp button { font-size: 11.5px; padding: 4px 0; }
+button.wide { width: 100%; margin-top: 6px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 0; cursor: pointer; font-size: 12px; }
+button.wide:hover { background: #fff4e8; }
+.note { color: var(--muted); font-size: 11px; margin-top: 2px; }
