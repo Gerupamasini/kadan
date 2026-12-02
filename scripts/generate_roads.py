@@ -79,6 +79,46 @@ def strip(Lp, Rp, hL, hR):
     return pos, tri
 
 
+def build_roads(roads, sgrid, G, to_world, fname):
+    def hs(x, y):
+        c, r = G.to_grid(x, y)
+        return ndimage.map_coordinates(sgrid, [np.atleast_1d(r), np.atleast_1d(c)], order=1, mode="nearest")
+
+    parts = []  # (pos world, tri, centroid plane)
+    total_len = 0.0
+    for r in roads:
+        for g in getattr(r["geom"], "geoms", [r["geom"]]):
+            if g.length < 0.5:
+                continue
+            total_len += g.length
+            c = np.array(shapely.segmentize(g, STEP).coords)
+            Lp, Rp = ribbon_edges(c, r["w"])
+            hL = hs(Lp[:, 0], Lp[:, 1]) + LIFT
+            hR = hs(Rp[:, 0], Rp[:, 1]) + LIFT
+            pos, tri = strip(to_world(Lp), to_world(Rp), hL, hR)
+            parts.append((pos, tri, c.mean(0)))
+    bundle = Bundle()
+    tri_total = 0
+    for j in range(REGIONS):
+        for i in range(REGIONS):
+            P, T, off = [], [], 0
+            for pos, tri, cen in parts:
+                ii = min(int((cen[0] - G.xmin) / (G.xmax - G.xmin) * REGIONS), REGIONS - 1)
+                jj = min(int((G.ymax - cen[1]) / (G.ymax - G.ymin) * REGIONS), REGIONS - 1)
+                if (ii, jj) != (i, j):
+                    continue
+                P.append(pos)
+                T.append(tri + off)
+                off += len(pos)
+            if not P:
+                continue
+            pos = np.vstack(P)
+            tri = orient_up(pos, np.vstack(T))
+            tri_total += len(tri)
+            bundle.add_mesh(f"r{i}{j}", pos, tri, normals=np.tile([0, 1, 0], (len(pos), 1)))
+    return bundle.write(ASSETS / fname), tri_total, total_len
+
+
 def main():
     G = Grid()
     surf = np.load(PROCESSED / "terrain_high_surface.npy").astype(np.float64)
@@ -142,43 +182,14 @@ def main():
             ground_lines.append(LineString(xy))
     print(f"roads {len(roads)}, bridges {len(bridges)}")
 
-    # ------------------------------------------------------------ roads
-    parts = []  # (pos world, tri, centroid plane)
-    total_len = 0.0
-    for r in roads:
-        for g in getattr(r["geom"], "geoms", [r["geom"]]):
-            if g.length < 0.5:
-                continue
-            total_len += g.length
-            c = np.array(shapely.segmentize(g, STEP).coords)
-            Lp, Rp = ribbon_edges(c, r["w"])
-            hL = hs(Lp[:, 0], Lp[:, 1]) + LIFT
-            hR = hs(Rp[:, 0], Rp[:, 1]) + LIFT
-            pos, tri = strip(to_world(Lp), to_world(Rp), hL, hR)
-            parts.append((pos, tri, c.mean(0)))
-    print(f"road centreline length {total_len / 1000:.1f} km")
-
-    bundle = Bundle()
-    tri_total = 0
-    for j in range(REGIONS):
-        for i in range(REGIONS):
-            P, T, off = [], [], 0
-            for pos, tri, cen in parts:
-                ii = min(int((cen[0] - G.xmin) / (G.xmax - G.xmin) * REGIONS), REGIONS - 1)
-                jj = min(int((G.ymax - cen[1]) / (G.ymax - G.ymin) * REGIONS), REGIONS - 1)
-                if (ii, jj) != (i, j):
-                    continue
-                P.append(pos)
-                T.append(tri + off)
-                off += len(pos)
-            if not P:
-                continue
-            pos = np.vstack(P)
-            tri = orient_up(pos, np.vstack(T))
-            tri_total += len(tri)
-            bundle.add_mesh(f"r{i}{j}", pos, tri, normals=np.tile([0, 1, 0], (len(pos), 1)))
-    rdesc = bundle.write(ASSETS / "roads.bin")
-    print(f"roads: {tri_total} triangles, {rdesc['bytes'] / 1e6:.2f} MB")
+    # ------------------------------------------------------------ roads (one set per terrain level)
+    surf_low = np.load(PROCESSED / "terrain_low_surface.npy").astype(np.float64)
+    road_descs = {}
+    for level, sgrid in (("high", surf), ("low", surf_low)):
+        rdesc, tri_total, total_len = build_roads(roads, sgrid, G, to_world, f"roads{'' if level == 'high' else '_low'}.bin")
+        road_descs[level] = rdesc
+        print(f"roads[{level}]: {tri_total} triangles, {rdesc['bytes'] / 1e6:.2f} MB, {total_len / 1000:.1f} km")
+    rdesc = road_descs["high"]
 
     # ------------------------------------------------------------ bridges
     crossing_tree = STRtree(ground_lines)
@@ -270,7 +281,9 @@ def main():
     for r in report:
         if r["over_water"] or r["name"]:
             print("  ", r)
-    save_json(PROCESSED / "roads.json", {"asset": rdesc, "triangles": int(tri_total), "length_km": round(total_len / 1000, 2)})
+    save_json(PROCESSED / "roads.json", {"asset": rdesc, "triangles": int(sum(m["indexCount"] for m in rdesc["meshes"]) // 3),
+                                         "length_km": round(total_len / 1000, 2)})
+    save_json(PROCESSED / "roads_low.json", {"asset": road_descs["low"]})
     save_json(PROCESSED / "bridges.json", {"asset": bdesc, "bridges": report})
 
 

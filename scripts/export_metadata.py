@@ -108,8 +108,9 @@ def main():
         "places": places,
         "start": start,
     }
-    for key, fname in (("water", "water.json"), ("roads", "roads.json"), ("bridges", "bridges.json"),
-                       ("buildings", "buildings.json"), ("landcover", "landcover.json"), ("minimap", "minimap.json")):
+    for key, fname in (("water", "water.json"), ("roads", "roads.json"), ("roads_low", "roads_low.json"), ("bridges", "bridges.json"),
+                       ("buildings", "buildings.json"), ("landcover", "landcover.json"), ("minimap", "minimap.json"),
+                       ("photo", "photo.json"), ("materials", "materials.json")):
         p = PROCESSED / fname
         if p.exists():
             j = load_json(p)

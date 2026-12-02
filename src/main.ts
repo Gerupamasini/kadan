@@ -7,11 +7,13 @@ import { EYE_HEIGHT, FlyControls, SPEED_PRESETS } from './controls';
 import { Coordinates } from './coordinates';
 import { FeatureLayer } from './layers';
 import { Renderer } from './render';
-import { Terrain, loadLandcover } from './terrain';
+import { SUN_CARTO, SUN_PHOTO, Terrain, loadTexture } from './terrain';
 import type { Settings } from './ui';
 import { UI } from './ui';
 
 async function main(): Promise<void> {
+  (window as unknown as Record<string, unknown>).__booted = true;
+  document.getElementById('boot-hint')?.remove();
   const meta = await fetchJSON<Metadata>('metadata.json');
   const coords = new Coordinates(meta);
 
@@ -28,6 +30,7 @@ async function main(): Promise<void> {
     mode: 'normal',
   };
   const ui = new UI(meta, defaults);
+  if (window.innerWidth <= 600) document.body.classList.add('panel-hidden'); // small screens: start with the panel folded
   const r = new Renderer(document.getElementById('app')!);
 
   // ---------------------------------------------------------------- loading (progress by bytes)
@@ -42,20 +45,36 @@ async function main(): Promise<void> {
   };
   ui.setLoading('データを読み込み中…', 0);
 
-  const [hf, landcover] = await Promise.all([HeightField.load(meta.heightmap, prog), loadLandcover(meta)]);
-  const terrain = new Terrain(meta, landcover);
+  const [hf, photo, materials] = await Promise.all([
+    HeightField.load(meta.heightmap, prog),
+    loadTexture(meta.photo?.file, true),
+    loadTexture(meta.materials?.file, false),
+  ]);
+  const terrain = new Terrain(meta);
+  terrain.setTexture('photo', photo);
+  terrain.setTexture('materials', materials);
   r.scene.add(terrain.group);
   await terrain.setLevel(defaults.quality, prog);
 
   const water = new FeatureLayer('water', meta.water, { color: 0x5f9fd0, polygonOffset: 1 });
-  const roads = new FeatureLayer('roads', meta.roads, { color: 0xa9a7a3, polygonOffset: 2 });
+  const roadStyle = { color: 0x8a8885, polygonOffset: 2 };
+  const roads = new FeatureLayer('roads', meta.roads, roadStyle);
+  const roadsLow = new FeatureLayer('roads-low', meta.roads_low, roadStyle); // lazy: lightweight terrain only
+  roadsLow.visible = false;
   const bridges = new FeatureLayer('bridges', meta.bridges, { color: 0x8e8c90 });
   const buildings = new FeatureLayer('buildings', meta.buildings, { color: 0xdedcd8 });
-  for (const l of [water, roads, bridges, buildings]) r.scene.add(l.group);
+  for (const l of [water, roads, roadsLow, bridges, buildings]) r.scene.add(l.group);
   await Promise.all([water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog)]);
 
   // ---------------------------------------------------------------- controls
   const controls = new FlyControls(r.camera, r.renderer.domElement, hf);
+  controls.onDragMode = () => {
+    document.body.classList.add('drag-look');
+    const strong = document.querySelector('#start-hint strong');
+    if (strong) strong.textContent = 'ドラッグで視点操作・キーボードで移動';
+    ui.toast('この環境ではマウスロックが使えないため、ドラッグで視点を操作します');
+  };
+  if (!controls.pointerLockAvailable) controls.onDragMode();
   controls.speed = defaults.speed;
   const goPlace = (p: Place) => {
     controls.mode = 'fly';
@@ -127,10 +146,14 @@ async function main(): Promise<void> {
   const applyVisibility = (s: Settings) => {
     const plain = s.mode === 'model' || s.mode === 'contour';
     buildings.visible = s.buildings && !plain;
-    roads.visible = s.roads && !plain;
+    const lowRoads = s.quality === 'low' && roadsLow.loaded;
+    roads.visible = s.roads && !plain && !lowRoads;
+    roadsLow.visible = s.roads && !plain && lowRoads;
     bridges.visible = s.roads && !plain;
     water.visible = s.water;
     terrain.setMode(s.mode === 'contour' ? 'model' : s.mode);
+    // buildings / roads share the terrain's light: photo sun in 通常, cartographic NW light otherwise
+    r.sun.position.copy(s.mode === 'normal' ? SUN_PHOTO : SUN_CARTO).multiplyScalar(1000);
     terrain.setContours(s.contours || s.mode === 'contour', s.contourInterval);
   };
   ui.on(async (s, key) => {
@@ -141,7 +164,8 @@ async function main(): Promise<void> {
     } else if (key === 'resolution') r.setPixelRatioScale(s.resolution);
     else if (key === 'quality') {
       ui.toast('地形を切り替え中…');
-      await terrain.setLevel(s.quality);
+      await Promise.all([terrain.setLevel(s.quality), s.quality === 'low' ? roadsLow.load() : Promise.resolve()]);
+      applyVisibility(s);
       ui.toast(`地形品質: ${s.quality === 'high' ? '高精度' : '軽量'}`);
     } else applyVisibility(s);
   });
@@ -149,6 +173,11 @@ async function main(): Promise<void> {
   terrain.setFog(defaults.drawDistance * 0.55, defaults.drawDistance, r.scene.background as THREE.Color);
   r.setPixelRatioScale(defaults.resolution);
   applyVisibility(ui.settings);
+
+  // hide the start hint after the first interaction (drag-look mode never locks the pointer)
+  const interacted = () => document.body.classList.add('interacted');
+  r.renderer.domElement.addEventListener('mousedown', interacted, { once: true });
+  window.addEventListener('keydown', interacted, { once: true });
 
   // pointer lock state + guard against Ctrl+W closing the tab while flying
   document.addEventListener('pointerlockchange', () => ui.setLocked(controls.locked));
@@ -198,7 +227,7 @@ async function main(): Promise<void> {
   requestAnimationFrame(loop);
 
   // expose for debugging / automated checks
-  (window as unknown as Record<string, unknown>).__app = { r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, bridges, buildings } };
+  (window as unknown as Record<string, unknown>).__app = { THREE, r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, roadsLow, bridges, buildings } };
 }
 
 main().catch((e) => {

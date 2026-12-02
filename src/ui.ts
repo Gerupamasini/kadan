@@ -2,7 +2,7 @@ import type { Metadata, Place } from './assets';
 import { assetUrl } from './assets';
 import { SPEED_MAX, SPEED_MIN, SPEED_PRESETS } from './controls';
 
-export type DisplayMode = 'normal' | 'model' | 'elevation' | 'slope' | 'contour';
+export type DisplayMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope' | 'contour';
 
 export interface Settings {
   speed: number;
@@ -43,6 +43,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 
 const MODE_LABELS: [DisplayMode, string][] = [
   ['normal', '通常'],
+  ['landcover', '土地被覆'],
   ['model', '地形模型'],
   ['elevation', '標高'],
   ['slope', '傾斜'],
@@ -222,6 +223,11 @@ export class UI {
       const cls: [string, string][] = [['#c7e6b8', '0–5°'], ['#faed8c', '5–15°'], ['#fab359', '15–30°'], ['#e3543d', '30–45°'], ['#731f4d', '45°以上']];
       html = `<div class="lg-title">傾斜角</div>${cls.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}`;
     } else if (s.mode === 'normal') {
+      const items: [string, string][] = [['#4f6a3c', '航空写真（国土地理院）'], ['#8f877a', '石垣（仙台城・瑞鳳殿）'],
+        ['#b8a57f', '露岩の崖（砂岩・泥岩互層）'], ['#a6a49e', '擁壁']];
+      html = `<div class="lg-title">地表</div>${items.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}
+        <div class="lg-note">地層の縞は地質図の岩相に基づく表現で、層の位置・厚さは実測ではありません</div>`;
+    } else if (s.mode === 'landcover') {
       const lc = this.meta.landcover?.classes ?? {};
       html = `<div class="lg-title">地表区分</div>${Object.entries(lc).map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}`;
     }

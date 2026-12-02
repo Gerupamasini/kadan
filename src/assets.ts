@@ -42,10 +42,16 @@ export interface Metadata {
   terrain: Record<string, BundleDesc & { tolerance_m: number; triangles: number; rmse_m: number }>;
   water?: BundleDesc;
   roads?: BundleDesc;
+  /** roads draped on the lightweight terrain (loaded only when that level is selected) */
+  roads_low?: BundleDesc;
   bridges?: BundleDesc;
   buildings?: BundleDesc;
   landcover?: { file: string; x0: number; z0: number; width: number; height: number; classes: Record<string, string> };
   minimap?: { file: string; x0: number; z0: number; width: number; height: number };
+  /** orthophoto ground colour (GSI 全国最新写真) */
+  photo?: { file: string; x0: number; z0: number; width: number; height: number; res_m: number; source: string };
+  /** surface-material masks: r 石垣, g 露岩, b 擁壁 (same grid as landcover) */
+  materials?: { file: string; x0: number; z0: number; width: number; height: number; channels: Record<string, string> };
   places: Place[];
   start: Place;
   [k: string]: unknown;
@@ -59,7 +65,32 @@ export async function fetchJSON<T>(name: string): Promise<T> {
   return (await r.json()) as T;
 }
 
+/**
+ * Hosts that cannot serve application/octet-stream (e.g. the claude.ai artifact
+ * page) get the binary assets as base64 text: the page then sets
+ * window.__assetSuffix = '.b64.txt' and every binary is read from name + suffix.
+ */
+function binarySuffix(): string {
+  const s = (window as unknown as { __assetSuffix?: unknown }).__assetSuffix;
+  return typeof s === 'string' ? s : '';
+}
+
+function decodeBase64(text: string): ArrayBuffer {
+  const bin = atob(text.replace(/\s+/g, ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
 export async function fetchBinary(name: string, onProgress?: (loaded: number) => void): Promise<ArrayBuffer> {
+  const suffix = binarySuffix();
+  if (suffix) {
+    const t = await fetch(BASE + name + suffix);
+    if (!t.ok) throw new Error(`${name}${suffix}: HTTP ${t.status}`);
+    const buf = decodeBase64(await t.text());
+    onProgress?.(buf.byteLength);
+    return buf;
+  }
   const r = await fetch(BASE + name);
   if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
   if (!onProgress || !r.body) return r.arrayBuffer();

@@ -1,0 +1,28 @@
+{
+  "asset": {
+    "file": "materials.png",
+    "x0": -810.5,
+    "z0": -850.5,
+    "width": 1631.0,
+    "height": 1701.0,
+    "channels": {
+      "r": "石垣",
+      "g": "露岩の崖",
+      "b": "擁壁"
+    }
+  },
+  "stats": {
+    "stone_wall_m2": 1662,
+    "concrete_wall_m2": 1674,
+    "exposed_rock_m2": 44536,
+    "rock_from_mapped_lines_m2": 42663,
+    "rock_from_photo_m2": 2154,
+    "rock_from_slope_only_m2": 78,
+    "stone_wall_lines": 32,
+    "concrete_wall_lines": 6,
+    "rock_lines": 21,
+    "tolerance_feature_m": 0.2,
+    "tolerance_feature_area_m2": 71120,
+    "lithology": "GSJ Seamless 1:200k N3_sbs 砂岩，砂岩泥岩互層ないし砂岩・泥岩（中新世メッシニアン期〜鮮新世）"
+  }
+}

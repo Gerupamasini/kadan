@@ -44,12 +44,12 @@
       "length_m": 117.2,
       "width_m": 9.0,
       "deck_end_m": [
-        34.4,
-        33.34
+        34.42,
+        33.24
       ],
       "deck_max_m": 35.15,
       "min_clearance_over_ground_m_interior": 4.78,
-      "max_clearance_over_water_m": 10.18,
+      "max_clearance_over_water_m": 10.2,
       "over_water": true
     },
     {
@@ -90,7 +90,7 @@
       "width_m": 20.0,
       "deck_end_m": [
         27.62,
-        27.44
+        27.41
       ],
       "deck_max_m": 28.6,
       "min_clearance_over_ground_m_interior": 0.01,
@@ -105,10 +105,10 @@
       "width_m": 20.0,
       "deck_end_m": [
         25.22,
-        27.5
+        27.51
       ],
-      "deck_max_m": 28.25,
-      "min_clearance_over_ground_m_interior": 0.07,
+      "deck_max_m": 28.2,
+      "min_clearance_over_ground_m_interior": 0.08,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -119,7 +119,7 @@
       "length_m": 60.3,
       "width_m": 20.0,
       "deck_end_m": [
-        27.5,
+        27.51,
         27.62
       ],
       "deck_max_m": 28.51,
@@ -135,11 +135,11 @@
       "width_m": 7.0,
       "deck_end_m": [
         25.2,
-        32.1
+        32.12
       ],
-      "deck_max_m": 32.1,
+      "deck_max_m": 32.12,
       "min_clearance_over_ground_m_interior": 2.52,
-      "max_clearance_over_water_m": 6.53,
+      "max_clearance_over_water_m": 6.54,
       "over_water": true
     },
     {
@@ -165,11 +165,11 @@
       "width_m": 20.0,
       "deck_end_m": [
         25.2,
-        32.15
+        32.2
       ],
-      "deck_max_m": 32.15,
+      "deck_max_m": 32.2,
       "min_clearance_over_ground_m_interior": 2.51,
-      "max_clearance_over_water_m": 6.43,
+      "max_clearance_over_water_m": 6.48,
       "over_water": true
     },
     {
@@ -179,7 +179,7 @@
       "length_m": 46.0,
       "width_m": 1.6,
       "deck_end_m": [
-        45.3,
+        45.22,
         43.96
       ],
       "deck_max_m": 49.45,
@@ -194,11 +194,11 @@
       "length_m": 4.6,
       "width_m": 2.0,
       "deck_end_m": [
-        44.27,
-        44.35
+        44.25,
+        44.38
       ],
-      "deck_max_m": 45.18,
-      "min_clearance_over_ground_m_interior": -0.0,
+      "deck_max_m": 45.21,
+      "min_clearance_over_ground_m_interior": 0.0,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -209,12 +209,12 @@
       "length_m": 75.5,
       "width_m": 20.0,
       "deck_end_m": [
-        31.16,
+        31.14,
         25.22
       ],
-      "deck_max_m": 31.16,
-      "min_clearance_over_ground_m_interior": 2.57,
-      "max_clearance_over_water_m": 5.83,
+      "deck_max_m": 31.14,
+      "min_clearance_over_ground_m_interior": 2.56,
+      "max_clearance_over_water_m": 5.81,
       "over_water": true
     },
     {
@@ -239,10 +239,10 @@
       "length_m": 40.2,
       "width_m": 1.6,
       "deck_end_m": [
-        44.16,
+        44.13,
         44.23
       ],
-      "deck_max_m": 49.94,
+      "deck_max_m": 49.95,
       "min_clearance_over_ground_m_interior": 3.98,
       "max_clearance_over_water_m": null,
       "over_water": false
@@ -255,7 +255,7 @@
       "width_m": 1.6,
       "deck_end_m": [
         44.36,
-        44.18
+        44.14
       ],
       "deck_max_m": 49.88,
       "min_clearance_over_ground_m_interior": 4.69,
@@ -288,7 +288,7 @@
         25.45
       ],
       "deck_max_m": 25.92,
-      "min_clearance_over_ground_m_interior": 4.58,
+      "min_clearance_over_ground_m_interior": 4.59,
       "max_clearance_over_water_m": 7.31,
       "over_water": true
     },
@@ -299,12 +299,12 @@
       "length_m": 398.8,
       "width_m": 9.0,
       "deck_end_m": [
-        41.06,
+        41.18,
         43.68
       ],
-      "deck_max_m": 44.52,
-      "min_clearance_over_ground_m_interior": 9.85,
-      "max_clearance_over_water_m": 17.68,
+      "deck_max_m": 44.53,
+      "min_clearance_over_ground_m_interior": 10.0,
+      "max_clearance_over_water_m": 17.75,
       "over_water": true
     },
     {
@@ -314,10 +314,10 @@
       "length_m": 24.4,
       "width_m": 20.0,
       "deck_end_m": [
-        27.44,
+        27.41,
         25.2
       ],
-      "deck_max_m": 28.29,
+      "deck_max_m": 28.23,
       "min_clearance_over_ground_m_interior": 0.2,
       "max_clearance_over_water_m": null,
       "over_water": false
@@ -329,12 +329,12 @@
       "length_m": 75.4,
       "width_m": 7.0,
       "deck_end_m": [
-        31.54,
+        31.46,
         25.22
       ],
-      "deck_max_m": 31.54,
-      "min_clearance_over_ground_m_interior": 2.61,
-      "max_clearance_over_water_m": 6.16,
+      "deck_max_m": 31.46,
+      "min_clearance_over_ground_m_interior": 2.6,
+      "max_clearance_over_water_m": 6.09,
       "over_water": true
     },
     {
@@ -345,10 +345,10 @@
       "width_m": 3.5,
       "deck_end_m": [
         26.27,
-        26.24
+        26.21
       ],
-      "deck_max_m": 27.07,
-      "min_clearance_over_ground_m_interior": -0.11,
+      "deck_max_m": 27.04,
+      "min_clearance_over_ground_m_interior": -0.1,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -360,10 +360,10 @@
       "width_m": 9.0,
       "deck_end_m": [
         96.78,
-        90.22
+        90.32
       ],
-      "deck_max_m": 96.8,
-      "min_clearance_over_ground_m_interior": 8.94,
+      "deck_max_m": 96.78,
+      "min_clearance_over_ground_m_interior": 9.0,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -375,11 +375,11 @@
       "width_m": 2.0,
       "deck_end_m": [
         34.59,
-        34.33
+        34.4
       ],
       "deck_max_m": 35.21,
       "min_clearance_over_ground_m_interior": 4.88,
-      "max_clearance_over_water_m": 10.28,
+      "max_clearance_over_water_m": 10.31,
       "over_water": true
     },
     {
@@ -389,12 +389,12 @@
       "length_m": 117.1,
       "width_m": 2.0,
       "deck_end_m": [
-        34.89,
-        33.71
+        34.96,
+        33.76
       ],
-      "deck_max_m": 35.06,
-      "min_clearance_over_ground_m_interior": 4.75,
-      "max_clearance_over_water_m": 10.66,
+      "deck_max_m": 35.05,
+      "min_clearance_over_ground_m_interior": 4.74,
+      "max_clearance_over_water_m": 10.74,
       "over_water": true
     },
     {
@@ -404,12 +404,12 @@
       "length_m": 139.9,
       "width_m": 2.0,
       "deck_end_m": [
-        29.94,
+        29.85,
         27.72
       ],
-      "deck_max_m": 32.96,
-      "min_clearance_over_ground_m_interior": 1.68,
-      "max_clearance_over_water_m": 4.41,
+      "deck_max_m": 32.97,
+      "min_clearance_over_ground_m_interior": 1.57,
+      "max_clearance_over_water_m": 4.32,
       "over_water": true
     },
     {
@@ -420,11 +420,11 @@
       "width_m": 9.0,
       "deck_end_m": [
         27.73,
-        31.43
+        31.41
       ],
-      "deck_max_m": 32.99,
-      "min_clearance_over_ground_m_interior": 0.07,
-      "max_clearance_over_water_m": 5.88,
+      "deck_max_m": 33.01,
+      "min_clearance_over_ground_m_interior": 0.08,
+      "max_clearance_over_water_m": 5.86,
       "over_water": true
     },
     {
@@ -437,7 +437,7 @@
         30.29,
         29.8
       ],
-      "deck_max_m": 33.32,
+      "deck_max_m": 33.31,
       "min_clearance_over_ground_m_interior": 1.57,
       "max_clearance_over_water_m": 5.09,
       "over_water": true
@@ -449,12 +449,12 @@
       "length_m": 397.7,
       "width_m": 9.0,
       "deck_end_m": [
-        41.07,
+        41.14,
         43.61
       ],
-      "deck_max_m": 44.47,
-      "min_clearance_over_ground_m_interior": 9.83,
-      "max_clearance_over_water_m": 17.68,
+      "deck_max_m": 44.46,
+      "min_clearance_over_ground_m_interior": 9.91,
+      "max_clearance_over_water_m": 17.71,
       "over_water": true
     },
     {
@@ -464,11 +464,11 @@
       "length_m": 116.1,
       "width_m": 2.0,
       "deck_end_m": [
-        93.69,
-        96.36
+        93.7,
+        96.22
       ],
       "deck_max_m": 96.74,
-      "min_clearance_over_ground_m_interior": 7.5,
+      "min_clearance_over_ground_m_interior": 7.02,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -480,10 +480,10 @@
       "width_m": 1.6,
       "deck_end_m": [
         116.33,
-        116.25
+        116.22
       ],
       "deck_max_m": 117.22,
-      "min_clearance_over_ground_m_interior": 0.02,
+      "min_clearance_over_ground_m_interior": -0.0,
       "max_clearance_over_water_m": null,
       "over_water": false
     },
@@ -498,7 +498,7 @@
         24.98
       ],
       "deck_max_m": 25.5,
-      "min_clearance_over_ground_m_interior": 5.37,
+      "min_clearance_over_ground_m_interior": 5.36,
       "max_clearance_over_water_m": 8.63,
       "over_water": true
     },
@@ -524,11 +524,11 @@
       "length_m": 15.0,
       "width_m": 2.0,
       "deck_end_m": [
-        41.8,
+        41.87,
         40.92
       ],
-      "deck_max_m": 42.63,
-      "min_clearance_over_ground_m_interior": 0.05,
+      "deck_max_m": 42.71,
+      "min_clearance_over_ground_m_interior": 0.17,
       "max_clearance_over_water_m": null,
       "over_water": false
     },

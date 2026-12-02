@@ -32,7 +32,7 @@ body.locked #crosshair { display: block; }
 #start-hint .card { background: var(--hud-bg); color: #fff; padding: 9px 16px; border-radius: 10px; text-align: center; max-width: 720px; }
 #start-hint strong { display: block; font-size: 14px; margin-bottom: 3px; }
 #start-hint span { font-size: 11.5px; color: #d5dbe2; }
-body.locked #start-hint { display: none; }
+body.locked #start-hint, body.drag-look.interacted #start-hint { display: none; }
 body.panel-hidden #start-hint { right: 0; }
 
 /* ---------------------------------------------------------------- panel */
@@ -48,9 +48,10 @@ body.locked #panel { opacity: 0.55; pointer-events: none; }
 #panel section { padding: 8px 0 9px; border-bottom: 1px solid var(--line); }
 #panel section:last-child { border-bottom: 0; }
 #panel h3 { font-size: 11.5px; color: var(--muted); margin: 0 0 6px; font-weight: 600; letter-spacing: 0.04em; }
-.seg { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; margin-bottom: 7px; }
-.seg button { border: 0; border-right: 1px solid var(--line); background: #fff; padding: 6px 0; cursor: pointer; font-size: 12px; }
-.seg button:last-child { border-right: 0; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; margin-bottom: 7px; }
+.seg button { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; padding: 6px 0; cursor: pointer; font-size: 12px; }
+.seg button:nth-child(3n) { border-right: 0; }
+.seg button:nth-last-child(-n+3) { border-bottom: 0; }
 .seg button.on { background: var(--accent); color: #fff; }
 label.chk { display: inline-flex; align-items: center; gap: 4px; margin: 3px 12px 3px 0; cursor: pointer; }
 label.chk select { margin-left: 4px; font-size: 12px; }
@@ -83,7 +84,7 @@ body.panel-hidden #panel-body, body.panel-hidden #minimap, body.panel-hidden #pa
 .lg-item i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
 .lg-ramp { height: 10px; width: 180px; border-radius: 2px; background: linear-gradient(90deg, rgb(41,107,153), rgb(77,158,133), rgb(140,194,107), rgb(230,219,115), rgb(227,158,82), rgb(179,102,66), rgb(245,240,235)); }
 .lg-scale { display: flex; justify-content: space-between; width: 180px; color: var(--muted); font-size: 10.5px; }
-.lg-note { color: var(--muted); margin-top: 4px; font-size: 10.5px; }
+.lg-note { color: var(--muted); margin-top: 4px; font-size: 10.5px; max-width: 210px; line-height: 1.4; }
 
 #help { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 12px; padding: 14px 20px; box-shadow: 0 6px 30px rgba(0,0,0,0.3); max-width: 460px; z-index: 20; }
 body.help-open #help { display: block; }
@@ -101,8 +102,26 @@ body.help-open #help { display: block; }
 #loading .box { width: 280px; text-align: center; color: #333; }
 #loading .bar { height: 6px; background: rgba(0,0,0,0.1); border-radius: 3px; margin-top: 10px; overflow: hidden; }
 #loading-bar { height: 100%; width: 0; background: var(--accent); transition: width 0.15s; }
+#boot-hint { display: none; }
+body.boot-slow #boot-hint { display: block; position: fixed; z-index: 31; left: 50%; top: calc(50% + 40px); transform: translateX(-50%);
+  width: min(460px, calc(100vw - 32px)); text-align: left; font-size: 12px; color: var(--muted); line-height: 1.6; }
+body.drag-look #app canvas { cursor: grab; }
+body.drag-look #app canvas:active { cursor: grabbing; }
 
 @media (max-width: 720px) {
   #panel { width: 240px; }
   #hud { min-width: 0; font-size: 11px; }
+}
+@media (max-width: 600px) {
+  #panel { width: min(260px, calc(100vw - 32px)); }
+  #hud { padding: 5px 8px; font-size: 10.5px; top: calc(62px + env(safe-area-inset-top, 0px)) !important; }
+  #legend { display: none; }
+  #start-hint { right: 0; bottom: 12px; padding: 0 12px; }
+}
+/* keep fixed UI clear of notches / rounded corners */
+#hud { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); }
+#panel { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+@media (max-height: 860px) {
+  #minimap canvas { width: 150px; height: 157px; }
+  #panel section { padding: 6px 0 7px; }
 }

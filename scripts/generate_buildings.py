@@ -142,7 +142,10 @@ def extrude(poly: Polygon, base: float, top: float, G: Grid):
 
 def main():
     G = Grid()
-    surf = np.load(PROCESSED / "terrain_high_surface.npy").astype(np.float64)
+    # seat buildings below both terrain levels so they never float when the
+    # lightweight terrain is selected (walls simply extend below the ground)
+    surf = np.minimum(np.load(PROCESSED / "terrain_high_surface.npy"),
+                      np.load(PROCESSED / "terrain_low_surface.npy")).astype(np.float64)
     frame = shapely.box(G.xmin, G.ymin, G.xmax, G.ymax)
 
     plateau = []

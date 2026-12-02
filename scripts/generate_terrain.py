@@ -36,9 +36,12 @@ from meshio import Bundle, vertex_normals
 K_VERT = 0.1
 LEVELS = {
     # name: (pyfqmr target triangles, L-inf tolerance m)
-    "high": (128000, 0.5),
+    "high": (116000, 0.5),
     "low": (34000, 1.5),
 }
+# tighter tolerance on stone walls / exposed cliffs (tolerance_map.npy from
+# generate_materials.py): keeps their shape at the full DEM resolution
+FEATURE_TOL = {"high": 0.2, "low": 0.75}
 CHUNKS = 4
 HM_RES = 2.0
 
@@ -98,14 +101,16 @@ def node_error(v, f, H):
 
 
 def repair(v, f, H, tol, log=print):
-    """Insert worst DEM nodes until max error <= tol (planar splits only)."""
+    """Insert worst DEM nodes until error <= tol at every node (planar splits only).
+    ``tol`` is a scalar or a per-node array (same shape as H)."""
+    tol_arr = np.broadcast_to(np.asarray(tol, np.float64), H.shape)
     v = v.copy()
     f = f.copy()
     for it in range(200):
         r, c, t, bc, e, _ = rasterise(v, f, H)
-        bad = e > tol + 1e-6
+        bad = e > tol_arr[r, c] + 1e-6
         if not bad.any():
-            log(f"    repair pass {it}: max error {e.max():.3f} m <= {tol}")
+            log(f"    repair pass {it}: max error {e.max():.3f} m, all nodes within tolerance")
             break
         rb, cb, tb, bcb, eb = r[bad], c[bad], t[bad], bc[bad], e[bad]
         order = np.lexsort((-eb, tb))  # per triangle, highest error first
@@ -198,12 +203,24 @@ def build_level(name, target, tol, H, G: Grid, V, F):
             break
     else:
         raise SystemExit("could not obtain a fold-free simplification")
-    v, f = repair(v, f, H, tol, log=print)
+    tol_map = np.full(H.shape, tol)
+    tpath = PROCESSED / "tolerance_map.npy"
+    if tpath.exists():
+        feat = np.load(tpath) < 0.5
+        tol_map[feat] = min(FEATURE_TOL[name], tol)
+        print(f"  [{name}] feature tolerance {FEATURE_TOL[name]} m on {int(feat.sum())} nodes")
+    else:
+        feat = np.zeros(H.shape, bool)
+    v, f = repair(v, f, H, tol_map, log=print)
     err, surf = node_error(v, f, H)
     np.save(PROCESSED / f"terrain_{name}_surface.npy", surf.astype(np.float32))
     stats = {"triangles": int(len(f)), "vertices": int(len(v)), "tolerance_m": tol,
              "max_error_m": round(float(np.nanmax(err)), 3), "rmse_m": round(float(np.sqrt(np.nanmean(err ** 2))), 3),
              "p99_m": round(float(np.nanpercentile(err, 99)), 3), "uncovered_nodes": int(np.isnan(err).sum())}
+    if feat.any():
+        stats.update({"feature_tolerance_m": min(FEATURE_TOL[name], tol), "feature_nodes": int(feat.sum()),
+                      "feature_max_error_m": round(float(np.nanmax(err[feat])), 3),
+                      "feature_rmse_m": round(float(np.sqrt(np.nanmean(err[feat] ** 2))), 3)})
     print(f"  [{name}] final {stats}")
 
     # to world coordinates (X east, Y up, Z south)
