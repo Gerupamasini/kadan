@@ -106,3 +106,7 @@ body.help-open #help { display: block; }
   #panel { width: 240px; }
   #hud { min-width: 0; font-size: 11px; }
 }
+@media (max-height: 860px) {
+  #minimap canvas { width: 150px; height: 157px; }
+  #panel section { padding: 6px 0 7px; }
+}

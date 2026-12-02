@@ -1,0 +1,107 @@
+{
+  "url": "http://localhost:4173/",
+  "load_ms_swiftshader": 259,
+  "transferred_bytes": 5218871,
+  "console_errors": [],
+  "views": [
+    {
+      "name": "初期位置",
+      "triangles": 249102,
+      "calls": 28
+    },
+    {
+      "name": "仙台城址",
+      "triangles": 190413,
+      "calls": 20
+    },
+    {
+      "name": "川内追廻",
+      "triangles": 219737,
+      "calls": 24
+    },
+    {
+      "name": "花壇",
+      "triangles": 193213,
+      "calls": 20
+    },
+    {
+      "name": "国際センター",
+      "triangles": 126409,
+      "calls": 16
+    },
+    {
+      "name": "西公園",
+      "triangles": 96395,
+      "calls": 11
+    },
+    {
+      "name": "瑞鳳殿",
+      "triangles": 130802,
+      "calls": 12
+    },
+    {
+      "name": "大橋",
+      "triangles": 118613,
+      "calls": 15
+    },
+    {
+      "name": "鹿落坂",
+      "triangles": 121478,
+      "calls": 10
+    },
+    {
+      "name": "全体俯瞰",
+      "triangles": 249102,
+      "calls": 28
+    }
+  ],
+  "movement": {
+    "frame_rate_independence": [
+      {
+        "dt": 0.0083,
+        "distance_m": 40
+      },
+      {
+        "dt": 0.0167,
+        "distance_m": 40
+      },
+      {
+        "dt": 0.0333,
+        "distance_m": 40
+      },
+      {
+        "dt": 0.1,
+        "distance_m": 40
+      }
+    ],
+    "high_speed": [
+      {
+        "dt": 0.0333,
+        "speed_mps": 450,
+        "min_agl_m": 0.6,
+        "nan": false,
+        "final": [
+          -1410,
+          59.6,
+          -1450
+        ]
+      },
+      {
+        "dt": 0.1,
+        "speed_mps": 450,
+        "min_agl_m": 0.6,
+        "nan": false,
+        "final": [
+          -1410,
+          59.6,
+          -1450
+        ]
+      }
+    ],
+    "ground_mode": {
+      "walked_m": 50,
+      "eye_height_max_deviation_m": 0
+    }
+  },
+  "note": "SwiftShader (CPU) rendering in CI: frame rate is not representative; triangle/draw-call counts are."
+}

@@ -42,6 +42,8 @@ export interface Metadata {
   terrain: Record<string, BundleDesc & { tolerance_m: number; triangles: number; rmse_m: number }>;
   water?: BundleDesc;
   roads?: BundleDesc;
+  /** roads draped on the lightweight terrain (loaded only when that level is selected) */
+  roads_low?: BundleDesc;
   bridges?: BundleDesc;
   buildings?: BundleDesc;
   landcover?: { file: string; x0: number; z0: number; width: number; height: number; classes: Record<string, string> };

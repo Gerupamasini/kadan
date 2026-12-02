@@ -1,0 +1,1018 @@
+{
+  "georeference": {
+    "image_corners_lonlat": {
+      "top_left": [
+        140.8521882,
+        38.2615895
+      ],
+      "top_right": [
+        140.8698642,
+        38.2615895
+      ],
+      "bottom_right": [
+        140.8698642,
+        38.2471056
+      ],
+      "bottom_left": [
+        140.8521882,
+        38.2471056
+      ]
+    },
+    "metres_per_pixel": 2.036,
+    "road_chamfer_mean_px": 0.425,
+    "road_chamfer_mean_m": 0.86,
+    "river_vs_road_fit_offset_px": 2.75,
+    "anisotropy_sy_over_sx": 0.9999,
+    "poi_residuals_m": {
+      "国際センター駅": 3.7,
+      "大町西公園駅": 57.3,
+      "仙台市博物館": 16.7,
+      "仙台城跡(青葉城址)": 60.1,
+      "瑞鳳殿": 56.5,
+      "仙臺大神宮": 3.4
+    },
+    "terrain_covers_image": true
+  },
+  "horizontal_scale": [
+    {
+      "pair": "仙台城址（伊達政宗公騎馬像） – 瑞鳳殿",
+      "geodesic_m": 867.86,
+      "world_m": 867.78,
+      "ratio": 0.9999
+    },
+    {
+      "pair": "国際センター駅 – 鹿落坂 辻標",
+      "geodesic_m": 1639.04,
+      "world_m": 1638.87,
+      "ratio": 0.9999
+    },
+    {
+      "pair": "川内追廻 – 花壇",
+      "geodesic_m": 323.27,
+      "world_m": 323.23,
+      "ratio": 0.9999
+    }
+  ],
+  "elevation_vs_gsi_api": {
+    "dem": {
+      "n": 48,
+      "mean": -0.005,
+      "rmse": 0.072,
+      "max_abs": 0.24
+    },
+    "mesh_high": {
+      "n": 48,
+      "mean": -0.002,
+      "rmse": 0.089,
+      "max_abs": 0.34
+    },
+    "mesh_low": {
+      "n": 48,
+      "mean": -0.02,
+      "rmse": 0.174,
+      "max_abs": 0.74
+    },
+    "points": [
+      {
+        "name": "仙台城址（伊達政宗公騎馬像）",
+        "lon": 140.8567851,
+        "lat": 38.2532756,
+        "gsi_api_m": 115.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 115.37,
+        "mesh_high_m": 115.35,
+        "mesh_low_m": 115.33,
+        "water": false
+      },
+      {
+        "name": "仙台城 本丸跡 案内板",
+        "lon": 140.8562145,
+        "lat": 38.2523391,
+        "gsi_api_m": 116.0,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 116.0,
+        "mesh_high_m": 115.98,
+        "mesh_low_m": 115.92,
+        "water": false
+      },
+      {
+        "name": "川内追廻",
+        "lon": 140.8599776,
+        "lat": 38.2552215,
+        "gsi_api_m": 30.5,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 30.53,
+        "mesh_high_m": 30.52,
+        "mesh_low_m": 30.41,
+        "water": false
+      },
+      {
+        "name": "仙台市博物館",
+        "lon": 140.8568,
+        "lat": 38.256,
+        "gsi_api_m": 40.3,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 40.26,
+        "mesh_high_m": 40.25,
+        "mesh_low_m": 40.25,
+        "water": false
+      },
+      {
+        "name": "国際センター駅",
+        "lon": 140.8567785,
+        "lat": 38.2602515,
+        "gsi_api_m": 41.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 41.37,
+        "mesh_high_m": 41.34,
+        "mesh_low_m": 41.28,
+        "water": false
+      },
+      {
+        "name": "西公園",
+        "lon": 140.861653,
+        "lat": 38.261417,
+        "gsi_api_m": 44.3,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 44.27,
+        "mesh_high_m": 44.35,
+        "mesh_low_m": 44.19,
+        "water": false
+      },
+      {
+        "name": "大橋 西詰",
+        "lon": 140.85947,
+        "lat": 38.25796,
+        "gsi_api_m": 34.5,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 34.26,
+        "mesh_high_m": 34.16,
+        "mesh_low_m": 34.45,
+        "water": false
+      },
+      {
+        "name": "花壇",
+        "lon": 140.8633089,
+        "lat": 38.2539641,
+        "gsi_api_m": 23.2,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 23.12,
+        "mesh_high_m": 23.12,
+        "mesh_low_m": 23.01,
+        "water": false
+      },
+      {
+        "name": "瑞鳳殿",
+        "lon": 140.8661876,
+        "lat": 38.2507946,
+        "gsi_api_m": 67.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 67.4,
+        "mesh_high_m": 67.48,
+        "mesh_low_m": 67.52,
+        "water": false
+      },
+      {
+        "name": "経ヶ峯 伊達家墓所",
+        "lon": 140.8659267,
+        "lat": 38.2520263,
+        "gsi_api_m": 43.8,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 43.75,
+        "mesh_high_m": 43.73,
+        "mesh_low_m": 43.81,
+        "water": false
+      },
+      {
+        "name": "鹿落坂 辻標",
+        "lon": 140.8677716,
+        "lat": 38.2482978,
+        "gsi_api_m": 40.6,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 40.61,
+        "mesh_high_m": 40.62,
+        "mesh_low_m": 40.55,
+        "water": false
+      },
+      {
+        "name": "霊屋橋 瑞鳳殿入口",
+        "lon": 140.8698684,
+        "lat": 38.2522286,
+        "gsi_api_m": 25.5,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 25.49,
+        "mesh_high_m": 25.5,
+        "mesh_low_m": 25.53,
+        "water": false
+      },
+      {
+        "name": "random_00",
+        "lon": 140.86586864711427,
+        "lat": 38.25346227143352,
+        "gsi_api_m": 27.3,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 27.3,
+        "mesh_high_m": 27.26,
+        "mesh_low_m": 27.19,
+        "water": false
+      },
+      {
+        "name": "random_01",
+        "lon": 140.86736477683235,
+        "lat": 38.25720620879609,
+        "gsi_api_m": 39.3,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 39.28,
+        "mesh_high_m": 39.28,
+        "mesh_low_m": 39.26,
+        "water": false
+      },
+      {
+        "name": "random_02",
+        "lon": 140.85385287880126,
+        "lat": 38.26123641657887,
+        "gsi_api_m": 48.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 48.33,
+        "mesh_high_m": 48.4,
+        "mesh_low_m": 48.11,
+        "water": false
+      },
+      {
+        "name": "random_03",
+        "lon": 140.8656421053724,
+        "lat": 38.2584908767912,
+        "gsi_api_m": 40.6,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 40.57,
+        "mesh_high_m": 40.6,
+        "mesh_low_m": 40.63,
+        "water": false
+      },
+      {
+        "name": "random_04",
+        "lon": 140.85445273657118,
+        "lat": 38.25362894488588,
+        "gsi_api_m": 80.9,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 80.98,
+        "mesh_high_m": 80.75,
+        "mesh_low_m": 81.64,
+        "water": false
+      },
+      {
+        "name": "random_05",
+        "lon": 140.85874242587633,
+        "lat": 38.26052877142198,
+        "gsi_api_m": 26.1,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 26.08,
+        "mesh_high_m": 26.04,
+        "mesh_low_m": 26.12,
+        "water": false
+      },
+      {
+        "name": "random_06",
+        "lon": 140.86356915986255,
+        "lat": 38.259022396930455,
+        "gsi_api_m": 42.2,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 42.21,
+        "mesh_high_m": 42.24,
+        "mesh_low_m": 42.31,
+        "water": false
+      },
+      {
+        "name": "random_07",
+        "lon": 140.86002598937847,
+        "lat": 38.25039690292245,
+        "gsi_api_m": 27.6,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 27.54,
+        "mesh_high_m": 27.5,
+        "mesh_low_m": 27.46,
+        "water": false
+      },
+      {
+        "name": "random_08",
+        "lon": 140.8619910406953,
+        "lat": 38.248029922755684,
+        "gsi_api_m": 69.2,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 69.04,
+        "mesh_high_m": 69.08,
+        "mesh_low_m": 69.01,
+        "water": false
+      },
+      {
+        "name": "random_09",
+        "lon": 140.86681740859615,
+        "lat": 38.256254563990446,
+        "gsi_api_m": 22.8,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 22.81,
+        "mesh_high_m": 22.82,
+        "mesh_low_m": 22.67,
+        "water": false
+      },
+      {
+        "name": "random_10",
+        "lon": 140.86558815889376,
+        "lat": 38.252240518669794,
+        "gsi_api_m": 44.9,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 44.91,
+        "mesh_high_m": 44.91,
+        "mesh_low_m": 44.9,
+        "water": false
+      },
+      {
+        "name": "random_11",
+        "lon": 140.8693462582792,
+        "lat": 38.26004147700912,
+        "gsi_api_m": 42.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 42.4,
+        "mesh_high_m": 42.41,
+        "mesh_low_m": 42.52,
+        "water": false
+      },
+      {
+        "name": "random_12",
+        "lon": 140.86594690669426,
+        "lat": 38.249924727580655,
+        "gsi_api_m": 58.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 58.44,
+        "mesh_high_m": 58.52,
+        "mesh_low_m": 58.22,
+        "water": false
+      },
+      {
+        "name": "random_13",
+        "lon": 140.86043796046187,
+        "lat": 38.24774004936328,
+        "gsi_api_m": 107.1,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 107.14,
+        "mesh_high_m": 107.2,
+        "mesh_low_m": 107.22,
+        "water": false
+      },
+      {
+        "name": "random_14",
+        "lon": 140.85491542106178,
+        "lat": 38.25699881273387,
+        "gsi_api_m": 57.7,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 57.7,
+        "mesh_high_m": 57.71,
+        "mesh_low_m": 57.74,
+        "water": false
+      },
+      {
+        "name": "random_15",
+        "lon": 140.86535261586783,
+        "lat": 38.261118914213604,
+        "gsi_api_m": 44.1,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 44.05,
+        "mesh_high_m": 44.03,
+        "mesh_low_m": 43.98,
+        "water": false
+      },
+      {
+        "name": "random_16",
+        "lon": 140.85794748903044,
+        "lat": 38.252471301336236,
+        "gsi_api_m": 34.5,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 34.51,
+        "mesh_high_m": 34.52,
+        "mesh_low_m": 34.19,
+        "water": false
+      },
+      {
+        "name": "random_17",
+        "lon": 140.8604880685201,
+        "lat": 38.24984988421784,
+        "gsi_api_m": 26.8,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 26.85,
+        "mesh_high_m": 26.87,
+        "mesh_low_m": 26.83,
+        "water": false
+      },
+      {
+        "name": "random_18",
+        "lon": 140.8544846925283,
+        "lat": 38.25399566258096,
+        "gsi_api_m": 82.2,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 82.35,
+        "mesh_high_m": 82.19,
+        "mesh_low_m": 81.8,
+        "water": false
+      },
+      {
+        "name": "random_19",
+        "lon": 140.8561990496538,
+        "lat": 38.25680711891758,
+        "gsi_api_m": 37.0,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 37.01,
+        "mesh_high_m": 37.02,
+        "mesh_low_m": 37.11,
+        "water": false
+      },
+      {
+        "name": "random_20",
+        "lon": 140.859915297318,
+        "lat": 38.25916602772388,
+        "gsi_api_m": 25.5,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 25.71,
+        "mesh_high_m": 25.69,
+        "mesh_low_m": 25.72,
+        "water": false
+      },
+      {
+        "name": "random_21",
+        "lon": 140.86456608594298,
+        "lat": 38.25162988719711,
+        "gsi_api_m": 57.0,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 57.15,
+        "mesh_high_m": 57.26,
+        "mesh_low_m": 56.71,
+        "water": false
+      },
+      {
+        "name": "random_22",
+        "lon": 140.86689922424947,
+        "lat": 38.258761726477545,
+        "gsi_api_m": 41.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 41.37,
+        "mesh_high_m": 41.38,
+        "mesh_low_m": 41.35,
+        "water": false
+      },
+      {
+        "name": "random_23",
+        "lon": 140.85903726782774,
+        "lat": 38.25128171542451,
+        "gsi_api_m": 27.2,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 27.14,
+        "mesh_high_m": 27.17,
+        "mesh_low_m": 27.17,
+        "water": false
+      },
+      {
+        "name": "random_24",
+        "lon": 140.86425199052826,
+        "lat": 38.24912976099735,
+        "gsi_api_m": 58.9,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 58.86,
+        "mesh_high_m": 59.02,
+        "mesh_low_m": 58.89,
+        "water": false
+      },
+      {
+        "name": "random_25",
+        "lon": 140.85572177738695,
+        "lat": 38.24721223437884,
+        "gsi_api_m": 136.5,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 136.47,
+        "mesh_high_m": 136.45,
+        "mesh_low_m": 136.5,
+        "water": false
+      },
+      {
+        "name": "random_26",
+        "lon": 140.86609787529673,
+        "lat": 38.25673523332179,
+        "gsi_api_m": 21.9,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 21.87,
+        "mesh_high_m": 21.88,
+        "mesh_low_m": 21.85,
+        "water": false
+      },
+      {
+        "name": "random_27",
+        "lon": 140.8646527032326,
+        "lat": 38.25841360121242,
+        "gsi_api_m": 40.6,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 40.54,
+        "mesh_high_m": 40.52,
+        "mesh_low_m": 40.89,
+        "water": false
+      },
+      {
+        "name": "random_28",
+        "lon": 140.86029999524843,
+        "lat": 38.25534319060806,
+        "gsi_api_m": 29.8,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 29.77,
+        "mesh_high_m": 29.82,
+        "mesh_low_m": 29.88,
+        "water": false
+      },
+      {
+        "name": "random_29",
+        "lon": 140.8546592517389,
+        "lat": 38.248764442132085,
+        "gsi_api_m": 100.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 100.48,
+        "mesh_high_m": 100.44,
+        "mesh_low_m": 100.37,
+        "water": false
+      },
+      {
+        "name": "random_30",
+        "lon": 140.8640028907526,
+        "lat": 38.25392891034016,
+        "gsi_api_m": 23.0,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 22.97,
+        "mesh_high_m": 22.98,
+        "mesh_low_m": 23.01,
+        "water": false
+      },
+      {
+        "name": "random_31",
+        "lon": 140.86217931341815,
+        "lat": 38.25818576695093,
+        "gsi_api_m": 30.9,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 31.02,
+        "mesh_high_m": 30.98,
+        "mesh_low_m": 30.97,
+        "water": false
+      },
+      {
+        "name": "random_32",
+        "lon": 140.86340748102432,
+        "lat": 38.25512358868119,
+        "gsi_api_m": 29.4,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 29.43,
+        "mesh_high_m": 29.47,
+        "mesh_low_m": 29.28,
+        "water": false
+      },
+      {
+        "name": "random_33",
+        "lon": 140.86207274577333,
+        "lat": 38.25150798282533,
+        "gsi_api_m": 24.2,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 24.17,
+        "mesh_high_m": 24.17,
+        "mesh_low_m": 24.23,
+        "water": false
+      },
+      {
+        "name": "random_34",
+        "lon": 140.85273293604382,
+        "lat": 38.253430970993904,
+        "gsi_api_m": 119.8,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 119.82,
+        "mesh_high_m": 119.86,
+        "mesh_low_m": 119.85,
+        "water": false
+      },
+      {
+        "name": "random_35",
+        "lon": 140.85598119867674,
+        "lat": 38.25302268802284,
+        "gsi_api_m": 115.8,
+        "gsi_src": "1m（レーザ）",
+        "dem_m": 115.74,
+        "mesh_high_m": 115.77,
+        "mesh_low_m": 115.93,
+        "water": false
+      }
+    ],
+    "note": "GSI API returns the DEM cell value (0.1 m); ours is bilinear on the reprojected grid"
+  },
+  "vertical_scale": {
+    "exaggeration": 1.0,
+    "mesh_vs_dem_max_abs_m": 0.5,
+    "elevation_range_m": [
+      12.92,
+      144.43
+    ]
+  },
+  "coordinate_system": {
+    "crs": "EPSG:6678 (JGD2011 / 平面直角座標系 第X系)",
+    "origin_plane": [
+      2420,
+      -193780
+    ],
+    "origin_lonlat": [
+      140.8609843158052,
+      38.2543383178123
+    ],
+    "browser_lonlat_fit_max_error_m": 1e-05
+  },
+  "castle_vs_otomawari": {
+    "castle_dem_m": 115.37,
+    "otomawari_dem_m": 30.53,
+    "difference_m": 84.84,
+    "difference_gsi_api_m": 84.9,
+    "difference_mesh_high_m": 84.83
+  },
+  "profiles": [
+    {
+      "name": "青葉山・仙台城址東側の崖（本丸→追廻）",
+      "length_m": 350.6,
+      "relief_m": 88.97,
+      "max_slope_dem_deg": 73.6,
+      "max_slope_mesh_deg": 73.5,
+      "mesh_high_max_abs_err_m": 0.323,
+      "mesh_high_rmse_m": 0.077,
+      "mesh_low_max_abs_err_m": 0.943
+    },
+    {
+      "name": "花壇地区の河岸段丘（花壇→評定河原）",
+      "length_m": 463.0,
+      "relief_m": 6.56,
+      "max_slope_dem_deg": 39.4,
+      "max_slope_mesh_deg": 36.1,
+      "mesh_high_max_abs_err_m": 0.392,
+      "mesh_high_rmse_m": 0.078,
+      "mesh_low_max_abs_err_m": 0.881
+    },
+    {
+      "name": "経ヶ峯・瑞鳳殿（霊屋橋→瑞鳳殿）",
+      "length_m": 407.2,
+      "relief_m": 63.8,
+      "max_slope_dem_deg": 58.9,
+      "max_slope_mesh_deg": 58.9,
+      "mesh_high_max_abs_err_m": 0.304,
+      "mesh_high_rmse_m": 0.075,
+      "mesh_low_max_abs_err_m": 1.174
+    },
+    {
+      "name": "鹿落坂の勾配",
+      "length_m": 293.9,
+      "relief_m": 37.35,
+      "max_slope_dem_deg": 66.2,
+      "max_slope_mesh_deg": 65.1,
+      "mesh_high_max_abs_err_m": 0.349,
+      "mesh_high_rmse_m": 0.098,
+      "mesh_low_max_abs_err_m": 1.248
+    },
+    {
+      "name": "広瀬川右岸 川内追廻（追廻→河川敷）",
+      "length_m": 245.1,
+      "relief_m": 10.14,
+      "max_slope_dem_deg": 35.6,
+      "max_slope_mesh_deg": 35.1,
+      "mesh_high_max_abs_err_m": 0.191,
+      "mesh_high_rmse_m": 0.044,
+      "mesh_low_max_abs_err_m": 0.797
+    }
+  ],
+  "zuihoden": {
+    "zuihoden_dem_m": 67.4,
+    "gsi_api_m": 67.4,
+    "above_reiyabashi_bank_m": 41.91
+  },
+  "simplification": {
+    "levels": {
+      "high": {
+        "triangles": 134902,
+        "vertices": 70782,
+        "tolerance_m": 0.5,
+        "max_error_m": 0.5,
+        "rmse_m": 0.084,
+        "p99_m": 0.294
+      },
+      "low": {
+        "triangles": 38560,
+        "vertices": 22611,
+        "tolerance_m": 1.5,
+        "max_error_m": 1.499,
+        "rmse_m": 0.224,
+        "p99_m": 0.812
+      }
+    },
+    "by_slope_class": [
+      {
+        "slope_deg": "0-5",
+        "nodes": 1561804,
+        "high_rmse_m": 0.054,
+        "high_p99_m": 0.173,
+        "high_max_m": 0.497,
+        "low_rmse_m": 0.138,
+        "low_max_m": 1.491
+      },
+      {
+        "slope_deg": "5-15",
+        "nodes": 488994,
+        "high_rmse_m": 0.085,
+        "high_p99_m": 0.264,
+        "high_max_m": 0.499,
+        "low_rmse_m": 0.223,
+        "low_max_m": 1.497
+      },
+      {
+        "slope_deg": "15-30",
+        "nodes": 351244,
+        "high_rmse_m": 0.109,
+        "high_p99_m": 0.321,
+        "high_max_m": 0.499,
+        "low_rmse_m": 0.296,
+        "low_max_m": 1.498
+      },
+      {
+        "slope_deg": "30-45",
+        "nodes": 231677,
+        "high_rmse_m": 0.126,
+        "high_p99_m": 0.364,
+        "high_max_m": 0.5,
+        "low_rmse_m": 0.35,
+        "low_max_m": 1.499
+      },
+      {
+        "slope_deg": "45-90",
+        "nodes": 140612,
+        "high_rmse_m": 0.162,
+        "high_p99_m": 0.44,
+        "high_max_m": 0.5,
+        "low_rmse_m": 0.432,
+        "low_max_m": 1.499
+      }
+    ],
+    "dem_source_fraction": {
+      "DEM1A": 95.21,
+      "DEM5A": 0.0,
+      "DEM10B": 0.0,
+      "estimated (under water)": 4.79
+    }
+  },
+  "river": {
+    "level_upstream_m": 24.53,
+    "level_downstream_m": 13.92,
+    "profile_length_m": 3500.0,
+    "lidar_nodata_water_area_m2": 125688,
+    "osm_polygon_area_m2": 138200,
+    "fit_residual_rms_m": 0.065,
+    "bed": "推定（実測値ではない）"
+  },
+  "roads_terrain": {
+    "vertices": 56357,
+    "offset_over_high_mesh_mean_m": 0.15,
+    "offset_over_high_mesh_min_m": 0.116,
+    "offset_over_high_mesh_max_m": 0.172,
+    "low_roads_offset_over_low_mesh_min_m": 0.124,
+    "low_roads_offset_over_low_mesh_max_m": 0.177,
+    "length_km": 75.05
+  },
+  "buildings": {
+    "plateau": 2312,
+    "osm_fallback": 80,
+    "parts": 2392,
+    "triangles": 43125,
+    "height_median_m": 6.9,
+    "height_max_m": 88.4,
+    "plateau_ground_agreement_median_m": -0.3,
+    "plateau_ground_within_1m_pct": 86.2
+  },
+  "bridges": [
+    {
+      "osm_id": 38812565,
+      "name": "大橋",
+      "class": "tertiary",
+      "length_m": 117.2,
+      "width_m": 9.0,
+      "deck_end_m": [
+        34.4,
+        33.34
+      ],
+      "deck_max_m": 35.15,
+      "min_clearance_over_ground_m_interior": 4.78,
+      "max_clearance_over_water_m": 10.18,
+      "over_water": true
+    },
+    {
+      "osm_id": 104110973,
+      "name": "評定河原橋",
+      "class": "tertiary",
+      "length_m": 109.0,
+      "width_m": 9.0,
+      "deck_end_m": [
+        26.29,
+        25.43
+      ],
+      "deck_max_m": 26.29,
+      "min_clearance_over_ground_m_interior": 4.53,
+      "max_clearance_over_water_m": 7.65,
+      "over_water": true
+    },
+    {
+      "osm_id": 104110977,
+      "name": "霊屋橋",
+      "class": "tertiary",
+      "length_m": 64.6,
+      "width_m": 9.0,
+      "deck_end_m": [
+        25.46,
+        25.57
+      ],
+      "deck_max_m": 25.58,
+      "min_clearance_over_ground_m_interior": 5.55,
+      "max_clearance_over_water_m": 8.92,
+      "over_water": true
+    },
+    {
+      "osm_id": 384659298,
+      "name": "仙台市地下鉄東西線",
+      "class": "subway",
+      "length_m": 398.8,
+      "width_m": 9.0,
+      "deck_end_m": [
+        41.06,
+        43.68
+      ],
+      "deck_max_m": 44.52,
+      "min_clearance_over_ground_m_interior": 9.85,
+      "max_clearance_over_water_m": 17.68,
+      "over_water": true
+    },
+    {
+      "osm_id": 717045163,
+      "name": "竜ノ口橋",
+      "class": "service",
+      "length_m": 15.8,
+      "width_m": 3.5,
+      "deck_end_m": [
+        26.27,
+        26.24
+      ],
+      "deck_max_m": 27.07,
+      "min_clearance_over_ground_m_interior": -0.11,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 760398274,
+      "name": "八木山橋",
+      "class": "tertiary",
+      "length_m": 116.1,
+      "width_m": 9.0,
+      "deck_end_m": [
+        96.78,
+        90.22
+      ],
+      "deck_max_m": 96.8,
+      "min_clearance_over_ground_m_interior": 8.94,
+      "max_clearance_over_water_m": null,
+      "over_water": false
+    },
+    {
+      "osm_id": 862066439,
+      "name": "仙台市地下鉄東西線",
+      "class": "subway",
+      "length_m": 397.7,
+      "width_m": 9.0,
+      "deck_end_m": [
+        41.07,
+        43.61
+      ],
+      "deck_max_m": 44.47,
+      "min_clearance_over_ground_m_interior": 9.83,
+      "max_clearance_over_water_m": 17.68,
+      "over_water": true
+    }
+  ],
+  "bridge_road_end_gap_m_max": 0.0,
+  "browser_check": {
+    "url": "http://localhost:4173/",
+    "load_ms_swiftshader": 259,
+    "transferred_bytes": 5218871,
+    "console_errors": [],
+    "views": [
+      {
+        "name": "初期位置",
+        "triangles": 249102,
+        "calls": 28
+      },
+      {
+        "name": "仙台城址",
+        "triangles": 190413,
+        "calls": 20
+      },
+      {
+        "name": "川内追廻",
+        "triangles": 219737,
+        "calls": 24
+      },
+      {
+        "name": "花壇",
+        "triangles": 193213,
+        "calls": 20
+      },
+      {
+        "name": "国際センター",
+        "triangles": 126409,
+        "calls": 16
+      },
+      {
+        "name": "西公園",
+        "triangles": 96395,
+        "calls": 11
+      },
+      {
+        "name": "瑞鳳殿",
+        "triangles": 130802,
+        "calls": 12
+      },
+      {
+        "name": "大橋",
+        "triangles": 118613,
+        "calls": 15
+      },
+      {
+        "name": "鹿落坂",
+        "triangles": 121478,
+        "calls": 10
+      },
+      {
+        "name": "全体俯瞰",
+        "triangles": 249102,
+        "calls": 28
+      }
+    ],
+    "movement": {
+      "frame_rate_independence": [
+        {
+          "dt": 0.0083,
+          "distance_m": 40
+        },
+        {
+          "dt": 0.0167,
+          "distance_m": 40
+        },
+        {
+          "dt": 0.0333,
+          "distance_m": 40
+        },
+        {
+          "dt": 0.1,
+          "distance_m": 40
+        }
+      ],
+      "high_speed": [
+        {
+          "dt": 0.0333,
+          "speed_mps": 450,
+          "min_agl_m": 0.6,
+          "nan": false,
+          "final": [
+            -1410,
+            59.6,
+            -1450
+          ]
+        },
+        {
+          "dt": 0.1,
+          "speed_mps": 450,
+          "min_agl_m": 0.6,
+          "nan": false,
+          "final": [
+            -1410,
+            59.6,
+            -1450
+          ]
+        }
+      ],
+      "ground_mode": {
+        "walked_m": 50,
+        "eye_height_max_deviation_m": 0
+      }
+    },
+    "note": "SwiftShader (CPU) rendering in CI: frame rate is not representative; triangle/draw-call counts are."
+  },
+  "image_overlay": {
+    "water_iou": 0.537,
+    "best_shift_px": [
+      1,
+      0
+    ],
+    "best_shift_m": 2.04,
+    "water_iou_at_best_shift": 0.542,
+    "image": "docs/validation_overlay.png",
+    "note": "地図画像の河川は描画上の太さで表現されるため IoU は 1 にならない"
+  }
+}

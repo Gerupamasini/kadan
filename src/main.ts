@@ -48,10 +48,13 @@ async function main(): Promise<void> {
   await terrain.setLevel(defaults.quality, prog);
 
   const water = new FeatureLayer('water', meta.water, { color: 0x5f9fd0, polygonOffset: 1 });
-  const roads = new FeatureLayer('roads', meta.roads, { color: 0xa9a7a3, polygonOffset: 2 });
+  const roadStyle = { color: 0xa9a7a3, polygonOffset: 2 };
+  const roads = new FeatureLayer('roads', meta.roads, roadStyle);
+  const roadsLow = new FeatureLayer('roads-low', meta.roads_low, roadStyle); // lazy: lightweight terrain only
+  roadsLow.visible = false;
   const bridges = new FeatureLayer('bridges', meta.bridges, { color: 0x8e8c90 });
   const buildings = new FeatureLayer('buildings', meta.buildings, { color: 0xdedcd8 });
-  for (const l of [water, roads, bridges, buildings]) r.scene.add(l.group);
+  for (const l of [water, roads, roadsLow, bridges, buildings]) r.scene.add(l.group);
   await Promise.all([water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog)]);
 
   // ---------------------------------------------------------------- controls
@@ -127,7 +130,9 @@ async function main(): Promise<void> {
   const applyVisibility = (s: Settings) => {
     const plain = s.mode === 'model' || s.mode === 'contour';
     buildings.visible = s.buildings && !plain;
-    roads.visible = s.roads && !plain;
+    const lowRoads = s.quality === 'low' && roadsLow.loaded;
+    roads.visible = s.roads && !plain && !lowRoads;
+    roadsLow.visible = s.roads && !plain && lowRoads;
     bridges.visible = s.roads && !plain;
     water.visible = s.water;
     terrain.setMode(s.mode === 'contour' ? 'model' : s.mode);
@@ -141,7 +146,8 @@ async function main(): Promise<void> {
     } else if (key === 'resolution') r.setPixelRatioScale(s.resolution);
     else if (key === 'quality') {
       ui.toast('地形を切り替え中…');
-      await terrain.setLevel(s.quality);
+      await Promise.all([terrain.setLevel(s.quality), s.quality === 'low' ? roadsLow.load() : Promise.resolve()]);
+      applyVisibility(s);
       ui.toast(`地形品質: ${s.quality === 'high' ? '高精度' : '軽量'}`);
     } else applyVisibility(s);
   });
@@ -198,7 +204,7 @@ async function main(): Promise<void> {
   requestAnimationFrame(loop);
 
   // expose for debugging / automated checks
-  (window as unknown as Record<string, unknown>).__app = { r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, bridges, buildings } };
+  (window as unknown as Record<string, unknown>).__app = { THREE, r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, roadsLow, bridges, buildings } };
 }
 
 main().catch((e) => {
