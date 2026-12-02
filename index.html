@@ -8,6 +8,13 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 L11 10 L17 19 L21 13 L30 26Z' fill='%235a7a5a'/%3E%3Cpath d='M2 28 Q12 22 30 28' stroke='%235f9fd0' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
   </head>
   <body>
+    <div id="boot-hint">
+      <p><strong>表示されない場合</strong>：このページは Web サーバー経由で開く必要があります。
+      <code>index.html</code> をファイルとして直接開いたり（ダブルクリック、エディタのプレビュー等）、
+      リポジトリ直下を一般の Web サーバーで配信したりすると、ブラウザの制限でプログラムが読み込まれません。</p>
+      <p>開発用：<code>npm install</code> → <code>npm run dev</code> で表示される URL を開く。<br>
+      配信用：<code>npm run build</code> → できた <code>dist/</code> フォルダを Web サーバーで配信（例：<code>npm run preview</code>）。</p>
+    </div>
     <div id="app"></div>
 
     <div id="hud" aria-live="off"></div>
@@ -64,6 +71,10 @@
         <div class="bar"><div id="loading-bar"></div></div>
       </div>
     </div>
+    <script>
+      // if the app module has not started after a while, show how to open the page
+      setTimeout(function () { if (!window.__booted) document.body.classList.add('boot-slow'); }, 6000);
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -6,3 +6,4 @@ data/processed/*.npy
 *.log
 __pycache__/
 data/processed/photo_full.png
+build/

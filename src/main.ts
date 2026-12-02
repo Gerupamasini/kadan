@@ -12,6 +12,8 @@ import type { Settings } from './ui';
 import { UI } from './ui';
 
 async function main(): Promise<void> {
+  (window as unknown as Record<string, unknown>).__booted = true;
+  document.getElementById('boot-hint')?.remove();
   const meta = await fetchJSON<Metadata>('metadata.json');
   const coords = new Coordinates(meta);
 
@@ -28,6 +30,7 @@ async function main(): Promise<void> {
     mode: 'normal',
   };
   const ui = new UI(meta, defaults);
+  if (window.innerWidth <= 600) document.body.classList.add('panel-hidden'); // small screens: start with the panel folded
   const r = new Renderer(document.getElementById('app')!);
 
   // ---------------------------------------------------------------- loading (progress by bytes)
@@ -65,6 +68,13 @@ async function main(): Promise<void> {
 
   // ---------------------------------------------------------------- controls
   const controls = new FlyControls(r.camera, r.renderer.domElement, hf);
+  controls.onDragMode = () => {
+    document.body.classList.add('drag-look');
+    const strong = document.querySelector('#start-hint strong');
+    if (strong) strong.textContent = 'ドラッグで視点操作・キーボードで移動';
+    ui.toast('この環境ではマウスロックが使えないため、ドラッグで視点を操作します');
+  };
+  if (!controls.pointerLockAvailable) controls.onDragMode();
   controls.speed = defaults.speed;
   const goPlace = (p: Place) => {
     controls.mode = 'fly';
@@ -163,6 +173,11 @@ async function main(): Promise<void> {
   terrain.setFog(defaults.drawDistance * 0.55, defaults.drawDistance, r.scene.background as THREE.Color);
   r.setPixelRatioScale(defaults.resolution);
   applyVisibility(ui.settings);
+
+  // hide the start hint after the first interaction (drag-look mode never locks the pointer)
+  const interacted = () => document.body.classList.add('interacted');
+  r.renderer.domElement.addEventListener('mousedown', interacted, { once: true });
+  window.addEventListener('keydown', interacted, { once: true });
 
   // pointer lock state + guard against Ctrl+W closing the tab while flying
   document.addEventListener('pointerlockchange', () => ui.setLocked(controls.locked));

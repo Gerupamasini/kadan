@@ -31,6 +31,12 @@ export class FlyControls {
   sensitivity = 0.0022;
   onChange?: () => void;
   onAction?: (action: 'toggleMode' | 'toGround' | 'reset' | 'preset', arg?: number) => void;
+  /** called once when Pointer Lock turns out to be unavailable (drag-to-look is used instead) */
+  onDragMode?: () => void;
+  pointerLockAvailable = typeof HTMLElement.prototype.requestPointerLock === 'function';
+  private dragging = false;
+  private lastX = 0;
+  private lastY = 0;
 
   private keys = new Set<string>();
   private euler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -46,13 +52,49 @@ export class FlyControls {
   ) {
     const e = hf.extent;
     this.bounds = [e[0] - OUTSIDE_MARGIN, e[1] - OUTSIDE_MARGIN, e[2] + OUTSIDE_MARGIN, e[3] + OUTSIDE_MARGIN];
+    // Pointer Lock on click; dragging with the left button also turns the view
+    // while unlocked, so the viewer stays usable where Pointer Lock is refused
+    // (e.g. an embedded / sandboxed frame).
+    const lockFailed = () => {
+      if (!this.pointerLockAvailable) return;
+      this.pointerLockAvailable = false;
+      this.onDragMode?.();
+    };
+    document.addEventListener('pointerlockerror', lockFailed);
     dom.addEventListener('click', () => {
-      if (document.pointerLockElement !== dom) dom.requestPointerLock();
+      if (document.pointerLockElement === dom || !this.pointerLockAvailable) return;
+      try {
+        const r = dom.requestPointerLock() as unknown as Promise<void> | undefined;
+        if (r && typeof r.catch === 'function') r.catch(lockFailed);
+      } catch {
+        lockFailed();
+      }
     });
+    dom.addEventListener('mousedown', (ev) => {
+      if (ev.button === 0 && document.pointerLockElement !== dom) {
+        this.dragging = true;
+        this.lastX = ev.clientX;
+        this.lastY = ev.clientY;
+      }
+    });
+    window.addEventListener('mouseup', () => (this.dragging = false));
     document.addEventListener('mousemove', (ev) => {
-      if (document.pointerLockElement !== dom) return;
-      this.yaw -= ev.movementX * this.sensitivity;
-      this.pitch -= ev.movementY * this.sensitivity;
+      let dx: number;
+      let dy: number;
+      if (document.pointerLockElement === dom) {
+        dx = ev.movementX;
+        dy = ev.movementY;
+      } else if (this.dragging) {
+        // drag-to-look: use cursor positions (movementX is unreliable without a lock)
+        dx = ev.clientX - this.lastX;
+        dy = ev.clientY - this.lastY;
+        this.lastX = ev.clientX;
+        this.lastY = ev.clientY;
+      } else {
+        return;
+      }
+      this.yaw -= dx * this.sensitivity;
+      this.pitch -= dy * this.sensitivity;
       this.pitch = Math.max(-Math.PI / 2 + 0.001, Math.min(Math.PI / 2 - 0.001, this.pitch));
     });
     document.addEventListener('pointerlockchange', () => {
