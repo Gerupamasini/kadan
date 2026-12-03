@@ -17,8 +17,10 @@ Steps
  11 generate_buildings
  12 generate_roads     roads (per terrain level) + bridges
  13 generate_landcover landcover texture + minimap
- 14 export_metadata    public/assets/metadata.json
- 15 validate_data      VALIDATION.md (browser_check.cjs results are merged if present)
+ 14 fetch_canopy       Meta/WRI 1 m canopy height model (COG range reads, needs rasterio)
+ 15 generate_vegetation trees of the 写実 map
+ 16 export_metadata    public/assets/metadata.json
+ 17 validate_data      VALIDATION.md (browser_check.cjs results are merged if present)
 """
 from __future__ import annotations
 
@@ -30,7 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 STEPS = ["fetch_osm", "georeference", "download_dem", "build_dem", "generate_water", "download_photo",
          "fetch_gsi_vector", "generate_materials", "generate_terrain",
-         "fetch_plateau", "generate_buildings", "generate_roads", "generate_landcover", "export_metadata",
+         "fetch_plateau", "generate_buildings", "generate_roads", "generate_landcover",
+         "fetch_canopy", "generate_vegetation", "export_metadata",
          "validate_data"]
 
 

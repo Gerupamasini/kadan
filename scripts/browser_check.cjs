@@ -46,6 +46,20 @@ const OUT = path.join(__dirname, '..', 'data', 'processed');
       const i = r.renderer.info.render;
       out.views.push({ name: p.name, triangles: i.triangles, calls: i.calls });
     }
+    // --- the same views in the 写実 map (trees on, distance LOD as in the app loop)
+    a.ui.set('mode', 'real');
+    await a.layers.trees.load();
+    out.views_real = [];
+    for (const p of [meta.start, ...meta.places]) {
+      controls.setPose(p.pos[0], p.pos[1], p.pos[2], p.yaw, p.pitch);
+      await frame();
+      a.layers.trees.update(r.camera);
+      r.render();
+      const i = r.renderer.info.render;
+      out.views_real.push({ name: p.name, triangles: i.triangles, calls: i.calls, trees_drawn: a.layers.trees.drawn });
+    }
+    out.trees_total = a.layers.trees.count;
+    a.ui.set('mode', 'normal');
     // stop the app loop from moving the camera while we simulate
     const realUpdate = controls.update.bind(controls);
     controls.update = () => {};
@@ -113,6 +127,9 @@ const OUT = path.join(__dirname, '..', 'data', 'processed');
     for (const id of ['hud', 'panel', 'legend', 'start-hint', 'toast']) document.getElementById(id).style.display = 'none';
     ui.set('buildings', false);
     ui.set('roads', false);
+    ui.set('hours', 12);
+    // flat blue water so validate_data.py can find the river by colour (after any lighting update)
+    a.layers.water.setStyle(false, new THREE.Vector3(0, 1, 0));
     const f = meta.image_frame_world;
     const x0 = (f[0][0] + f[3][0]) / 2, x1 = (f[1][0] + f[2][0]) / 2;
     const z0 = (f[0][1] + f[1][1]) / 2, z1 = (f[2][1] + f[3][1]) / 2;

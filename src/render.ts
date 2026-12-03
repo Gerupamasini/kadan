@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { envUniforms } from './environment';
 
 export const SKY_COLOR = new THREE.Color(0xdfe7ee);
 
@@ -8,6 +9,7 @@ export class Renderer {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly sun: THREE.DirectionalLight;
+  readonly hemi: THREE.HemisphereLight;
   pixelRatioScale = 1;
   drawDistance = 4000;
   private lastNear = 0;
@@ -21,7 +23,8 @@ export class Renderer {
     container.appendChild(this.renderer.domElement);
 
     this.scene.background = SKY_COLOR;
-    this.scene.fog = new THREE.Fog(SKY_COLOR, 2500, 4000);
+    // haze is applied in every shader (environment.ts applyAtmosphere), not by THREE.Fog
+    this.scene.fog = null;
     this.scene.matrixWorldAutoUpdate = true;
 
     this.camera = new THREE.PerspectiveCamera(65, 1, 0.3, this.drawDistance);
@@ -29,8 +32,8 @@ export class Renderer {
 
     // Hemisphere + one directional "sun" from the north-west (classic relief lighting).
     // Intensities = terrain shader irradiance x PI (three.js Lambert BRDF = albedo / PI).
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x9a9a98, 0.43 * Math.PI);
-    this.scene.add(hemi);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x9a9a98, 0.43 * Math.PI);
+    this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 0.88 * Math.PI);
     this.sun.position.set(-0.55, 0.75, -0.45).multiplyScalar(1000);
     this.sun.castShadow = false;
@@ -52,9 +55,8 @@ export class Renderer {
   setDrawDistance(d: number): void {
     this.drawDistance = d;
     this.camera.far = d;
-    const fog = this.scene.fog as THREE.Fog;
-    fog.near = d * 0.55;
-    fog.far = d;
+    envUniforms.uFogNear.value = d * 0.55;
+    envUniforms.uFogFar.value = d;
     this.camera.updateProjectionMatrix();
   }
 

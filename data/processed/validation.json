@@ -815,6 +815,32 @@
     "source": "国土地理院 全国最新写真（シームレス） z18",
     "res_m": 0.8
   },
+  "vegetation": {
+    "trees": 23683,
+    "from_photo_crowns": 10110,
+    "filler": 13573,
+    "conifer_form": 6200,
+    "canopy_area_m2": 749569,
+    "canopy_removed_on_cliffs_m2": 30118,
+    "canopy_covered_by_crowns_pct": 92.4,
+    "height_p50": 7.0,
+    "height_p95": 15.7,
+    "bytes": 284208,
+    "source": "Meta/WRI High Resolution Canopy Height Maps (Tolan et al. 2024), CC BY 4.0, tile 133001202",
+    "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/133001202.tif",
+    "pixel_m": 1.1943285669558747,
+    "cover_ge3m_pct": 29.0,
+    "height_p50_where_ge3m": 8.0,
+    "height_p95_where_ge3m": 17.0,
+    "height_max": 25.0,
+    "trunk_base_minus_ground_m": [
+      -1.16,
+      -0.05
+    ],
+    "trunk_base_minus_ground_median_m": -0.15,
+    "height_minus_chm_mean_abs_m": 0.03,
+    "trees_on_water": 0
+  },
   "bridges": [
     {
       "osm_id": 38812565,
@@ -924,60 +950,60 @@
   ],
   "bridge_road_end_gap_m_max": 0.0,
   "browser_check": {
-    "url": "http://localhost:4173/",
-    "load_ms_swiftshader": 240,
-    "transferred_bytes": 6444464,
+    "url": "http://localhost:5173/",
+    "load_ms_swiftshader": 434,
+    "transferred_bytes": 8458821,
     "console_errors": [],
     "views": [
       {
         "name": "初期位置",
-        "triangles": 263112,
-        "calls": 28
+        "triangles": 265320,
+        "calls": 29
       },
       {
         "name": "仙台城址",
-        "triangles": 204855,
-        "calls": 20
+        "triangles": 207063,
+        "calls": 21
       },
       {
         "name": "川内追廻",
-        "triangles": 233118,
-        "calls": 24
+        "triangles": 235326,
+        "calls": 25
       },
       {
         "name": "花壇",
-        "triangles": 200801,
-        "calls": 20
+        "triangles": 203009,
+        "calls": 21
       },
       {
         "name": "国際センター",
-        "triangles": 126501,
-        "calls": 16
+        "triangles": 128709,
+        "calls": 17
       },
       {
         "name": "西公園",
-        "triangles": 94371,
-        "calls": 11
-      },
-      {
-        "name": "瑞鳳殿",
-        "triangles": 132284,
+        "triangles": 96579,
         "calls": 12
       },
       {
+        "name": "瑞鳳殿",
+        "triangles": 134492,
+        "calls": 13
+      },
+      {
         "name": "大橋",
-        "triangles": 115571,
-        "calls": 15
+        "triangles": 117779,
+        "calls": 16
       },
       {
         "name": "鹿落坂",
-        "triangles": 123070,
-        "calls": 10
+        "triangles": 125278,
+        "calls": 11
       },
       {
         "name": "全体俯瞰",
-        "triangles": 263112,
-        "calls": 28
+        "triangles": 265320,
+        "calls": 29
       }
     ],
     "movement": {
@@ -1028,16 +1054,79 @@
         "eye_height_max_deviation_m": 0
       }
     },
+    "views_real": [
+      {
+        "name": "初期位置",
+        "triangles": 287560,
+        "calls": 38,
+        "trees_drawn": 11120
+      },
+      {
+        "name": "仙台城址",
+        "triangles": 244469,
+        "calls": 26,
+        "trees_drawn": 23490
+      },
+      {
+        "name": "川内追廻",
+        "triangles": 267100,
+        "calls": 32,
+        "trees_drawn": 17396
+      },
+      {
+        "name": "花壇",
+        "triangles": 225719,
+        "calls": 28,
+        "trees_drawn": 19131
+      },
+      {
+        "name": "国際センター",
+        "triangles": 149295,
+        "calls": 21,
+        "trees_drawn": 16758
+      },
+      {
+        "name": "西公園",
+        "triangles": 104557,
+        "calls": 15,
+        "trees_drawn": 15653
+      },
+      {
+        "name": "瑞鳳殿",
+        "triangles": 150508,
+        "calls": 17,
+        "trees_drawn": 19450
+      },
+      {
+        "name": "大橋",
+        "triangles": 127769,
+        "calls": 20,
+        "trees_drawn": 19834
+      },
+      {
+        "name": "鹿落坂",
+        "triangles": 139138,
+        "calls": 14,
+        "trees_drawn": 13434
+      },
+      {
+        "name": "全体俯瞰",
+        "triangles": 272878,
+        "calls": 38,
+        "trees_drawn": 3779
+      }
+    ],
+    "trees_total": 23683,
     "note": "SwiftShader (CPU) rendering in CI: frame rate is not representative; triangle/draw-call counts are."
   },
   "image_overlay": {
-    "water_iou": 0.533,
+    "water_iou": 0.537,
     "best_shift_px": [
       1,
       0
     ],
     "best_shift_m": 2.04,
-    "water_iou_at_best_shift": 0.537,
+    "water_iou_at_best_shift": 0.542,
     "image": "docs/validation_overlay.jpg",
     "note": "地図画像の河川は描画上の太さで表現されるため IoU は 1 にならない"
   }

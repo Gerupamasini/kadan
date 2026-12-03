@@ -34,6 +34,11 @@ export class HeightField {
     }
   }
 
+  /** Raw heights (row-major, row 0 = north edge), for the sun-shadow sweep. */
+  get heights(): Float32Array {
+    return this.data;
+  }
+
   /** True when the nearest grid cell is a water surface (river / pond). */
   isWater(x: number, z: number): boolean {
     const i = Math.round((x - this.x0) / this.res);

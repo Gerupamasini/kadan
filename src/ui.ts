@@ -1,8 +1,9 @@
 import type { Metadata, Place } from './assets';
 import { assetUrl } from './assets';
 import { SPEED_MAX, SPEED_MIN, SPEED_PRESETS } from './controls';
+import { formatHours } from './sun';
 
-export type DisplayMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope' | 'contour';
+export type DisplayMode = 'normal' | 'real' | 'landcover' | 'model' | 'elevation' | 'slope' | 'contour';
 
 export interface Settings {
   speed: number;
@@ -15,7 +16,13 @@ export interface Settings {
   contours: boolean;
   contourInterval: number;
   mode: DisplayMode;
+  /** local date (JST) 'YYYY-MM-DD' and time (h) of the sun */
+  date: string;
+  hours: number;
+  shadows: boolean;
 }
+
+export type TimePreset = 'rise' | 'noon' | 'golden' | 'set' | 'now';
 
 export interface HudData {
   lon: number;
@@ -28,6 +35,7 @@ export interface HudData {
   fps: number;
   triangles: number;
   calls: number;
+  sun?: string;
 }
 
 type Listener = (s: Settings, changed: keyof Settings) => void;
@@ -43,6 +51,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 
 const MODE_LABELS: [DisplayMode, string][] = [
   ['normal', '通常'],
+  ['real', '写実'],
   ['landcover', '土地被覆'],
   ['model', '地形模型'],
   ['elevation', '標高'],
@@ -59,6 +68,8 @@ export class UI {
   onPlace?: (p: Place) => void;
   onTeleportLonLat?: (lon: number, lat: number) => void;
   onMinimapClick?: (x: number, z: number) => void;
+  onTimePreset?: (kind: TimePreset) => void;
+  onSunsetView?: () => void;
 
   constructor(readonly meta: Metadata, initial: Settings) {
     this.settings = { ...initial };
@@ -84,7 +95,7 @@ export class UI {
   private buildHud(): void {
     const hud = $('#hud');
     const rows: [string, string][] = [
-      ['pos', '現在地'], ['camY', 'カメラ標高'], ['ground', '地表標高'], ['agl', '対地高度'],
+      ['pos', '現在地'], ['sun', '時刻・太陽'], ['camY', 'カメラ標高'], ['ground', '地表標高'], ['agl', '対地高度'],
       ['speed', '移動速度'], ['mode', '移動モード'], ['fps', 'FPS'], ['tris', '三角形'], ['calls', '描画コール'],
     ];
     for (const [k, label] of rows) {
@@ -105,6 +116,7 @@ export class UI {
     h.fps.textContent = d.fps.toFixed(0);
     h.tris.textContent = d.triangles.toLocaleString('ja-JP');
     h.calls.textContent = String(d.calls);
+    h.sun.textContent = d.sun ?? '-';
   }
 
   // ------------------------------------------------------------------ settings panel
@@ -122,6 +134,17 @@ export class UI {
         <label class="chk"><input type="checkbox" id="s-water"> 河川</label>
         <label class="chk"><input type="checkbox" id="s-contours"> 等高線
           <select id="s-interval"><option value="5">5 m</option><option value="10">10 m</option><option value="20">20 m</option></select></label>
+      </section>
+      <section>
+        <h3>時刻・太陽（仙台）</h3>
+        <div class="time-row"><input type="date" id="s-date"><span id="v-time"></span></div>
+        <input type="range" id="s-time" min="0" max="1440" step="5" aria-label="時刻">
+        <div class="presets tp">
+          <button data-t="rise">朝日</button><button data-t="noon">正午</button><button data-t="golden">夕日</button><button data-t="set">日没</button><button data-t="now">現在</button>
+        </div>
+        <button id="sunset-view" class="wide">夕日を見る（大橋から青葉山）</button>
+        <label class="chk"><input type="checkbox" id="s-shadows"> 地形の影</label>
+        <div class="note" id="time-note">時刻・太陽は「通常」「写実」モードで反映されます</div>
       </section>
       <section>
         <h3>移動</h3>
@@ -162,6 +185,17 @@ export class UI {
     $<HTMLInputElement>('#s-dist').addEventListener('input', (ev) => this.set('drawDistance', Number((ev.target as HTMLInputElement).value)));
     $<HTMLSelectElement>('#s-res').addEventListener('change', (ev) => this.set('resolution', Number((ev.target as HTMLSelectElement).value)));
     $<HTMLSelectElement>('#s-quality').addEventListener('change', (ev) => this.set('quality', (ev.target as HTMLSelectElement).value));
+    $<HTMLInputElement>('#s-date').addEventListener('change', (ev) => {
+      const v = (ev.target as HTMLInputElement).value;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) this.set('date', v);
+    });
+    $<HTMLInputElement>('#s-time').addEventListener('input', (ev) => this.set('hours', Number((ev.target as HTMLInputElement).value) / 60));
+    $('.tp', p).addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest('button');
+      if (b) this.onTimePreset?.(b.dataset.t as TimePreset);
+    });
+    $('#sunset-view').addEventListener('click', () => this.onSunsetView?.());
+    $<HTMLInputElement>('#s-shadows').addEventListener('change', (ev) => this.set('shadows', (ev.target as HTMLInputElement).checked));
 
     const places = $('#places');
     for (const pl of [...this.meta.places]) {
@@ -204,6 +238,11 @@ export class UI {
     $('#v-dist').textContent = `${(s.drawDistance / 1000).toFixed(1)} km`;
     $<HTMLSelectElement>('#s-res').value = String(s.resolution);
     $<HTMLSelectElement>('#s-quality').value = s.quality;
+    $<HTMLInputElement>('#s-date').value = s.date;
+    $<HTMLInputElement>('#s-time').value = String(Math.round(s.hours * 60));
+    $('#v-time').textContent = formatHours(s.hours);
+    $<HTMLInputElement>('#s-shadows').checked = s.shadows;
+    $('#time-note').style.display = s.mode === 'normal' || s.mode === 'real' ? 'none' : '';
   }
 
   // ------------------------------------------------------------------ legend
@@ -222,9 +261,10 @@ export class UI {
     } else if (s.mode === 'slope') {
       const cls: [string, string][] = [['#c7e6b8', '0–5°'], ['#faed8c', '5–15°'], ['#fab359', '15–30°'], ['#e3543d', '30–45°'], ['#731f4d', '45°以上']];
       html = `<div class="lg-title">傾斜角</div>${cls.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}`;
-    } else if (s.mode === 'normal') {
+    } else if (s.mode === 'normal' || s.mode === 'real') {
       const items: [string, string][] = [['#4f6a3c', '航空写真（国土地理院）'], ['#8f877a', '石垣（仙台城・瑞鳳殿）'],
         ['#b8a57f', '露岩の崖（砂岩・泥岩互層）'], ['#a6a49e', '擁壁']];
+      if (s.mode === 'real') items.push(['#3e5a2e', '樹木（樹高: Meta 樹冠高 1 m、位置・色: 航空写真）']);
       html = `<div class="lg-title">地表</div>${items.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}
         <div class="lg-note">地層の縞は地質図の岩相に基づく表現で、層の位置・厚さは実測ではありません</div>`;
     } else if (s.mode === 'landcover') {

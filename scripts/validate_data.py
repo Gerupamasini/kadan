@@ -252,6 +252,32 @@ def main():
         ph = load_json(PROCESSED / "photo.json")
         R["photo"] = {"source": ph["source"], "res_m": ph["res_m"]}
 
+    # 9c. trees of the 写実 map
+    vp = PROCESSED / "vegetation.json"
+    if vp.exists():
+        vj = load_json(vp)
+        d = vj["asset"]
+        buf = (ASSETS / d["file"]).read_bytes()
+        arr = {k: np.frombuffer(buf, dtype=t, count=n, offset=o) for k, (o, t, n) in d["layout"].items()}
+        wx = d["offset"][0] + arr["x"] * d["xz_step"]
+        wz = d["offset"][2] + arr["z"] * d["xz_step"]
+        wy = d["offset"][1] + arr["y"] * d["y_step"]
+        th = arr["h"] * d["h_step"]
+        G9 = Grid()
+        ox9, oy9 = meta["origin"]
+        col, row = G9.to_grid(wx + ox9, oy9 - wz)
+        surf = np.load(PROCESSED / "terrain_high_surface.npy")
+        chm = ndimage.gaussian_filter(np.load(PROCESSED / "chm.npy").astype(np.float64), 1.0)
+        wm = np.load(PROCESSED / "water_mask.npy")
+        ground = ndimage.map_coordinates(surf, [row, col], order=1, mode="nearest")
+        dh = th - ndimage.map_coordinates(chm, [row, col], order=1, mode="nearest")
+        sink = wy - ground
+        R["vegetation"] = {**vj["stats"], **load_json(PROCESSED / "canopy.json"),
+                           "trunk_base_minus_ground_m": [round(float(sink.min()), 2), round(float(sink.max()), 2)],
+                           "trunk_base_minus_ground_median_m": round(float(np.median(sink)), 2),
+                           "height_minus_chm_mean_abs_m": round(float(np.abs(dh).mean()), 3),
+                           "trees_on_water": int(wm[np.round(row).astype(int), np.round(col).astype(int)].sum())}
+
     # 10. bridges <-> roads, clearance
     br = load_json(PROCESSED / "bridges.json")["bridges"]
     main_names = ("大橋", "評定河原橋", "霊屋橋", "仙台市地下鉄東西線", "竜ノ口橋", "八木山橋")
@@ -374,6 +400,17 @@ def write_markdown(R):
               f"航空写真で植生がない急斜面 {m['rock_from_photo_m2']:,} m²、傾斜のみの推定 {m['rock_from_slope_only_m2']:,} m²）",
               f"- 地質: {m['lithology']}。崖面の縞模様はこの岩相に合わせた**表現**であり、層の位置・厚さは実測ではない。",
               "- 石垣の形状は実測 DEM のまま（壁面勾配は 1 m 格子のため 40〜60° 程度に均される）。DEM から石垣と下部斜面を分離できないため、形状の推定補正は行っていない。", ""]
+    if "vegetation" in R:
+        v = R["vegetation"]
+        L += ["### 樹木（写実マップ）", "",
+              f"- 樹冠高: {v['source']}（{v['pixel_m']:.2f} m/px）。3 m 以上の樹冠被覆 {v['cover_ge3m_pct']} %、中央値 {v['height_p50_where_ge3m']} m、P95 {v['height_p95_where_ge3m']} m",
+              f"- 樹木 {v['trees']:,} 本（航空写真の樹冠検出 {v['from_photo_crowns']:,} 本 + 樹冠の空白を埋める推定位置 {v['filler']:,} 本）、針葉樹形 {v['conifer_form']:,} 本（色からの推定）",
+              f"- 樹冠域 {v['canopy_area_m2']:,} m² のうち樹冠円で覆われる割合 {v['canopy_covered_by_crowns_pct']} %。露岩・石垣の急斜面などで除外した樹冠 {v['canopy_removed_on_cliffs_m2']:,} m²",
+              f"- 樹高と樹冠高モデルの差（平均絶対値）: {v['height_minus_chm_mean_abs_m']} m（量子化 0.125 m）",
+              f"- 幹の根元 − 地形メッシュ: {v['trunk_base_minus_ground_m'][0]} 〜 {v['trunk_base_minus_ground_m'][1]} m、中央値 {v['trunk_base_minus_ground_median_m']} m"
+              "（斜面では幹の半幅ぶんの落差だけ下げ、最大 1.25 m。浮きなし）",
+              f"- 水面上の樹木: {v['trees_on_water']} 本",
+              f"- データ量: {v['bytes']:,} bytes（写実モードを初めて選んだ時のみ読み込み）", ""]
     r = R["river"]
     L += ["## 9. 広瀬川", "",
           f"- 水面標高（推定）: 上流端 {r['level_upstream_m']} m → 下流端 {r['level_downstream_m']} m（流路延長 約 {r['profile_length_m']:.0f} m、ビン残差 RMS {r['fit_residual_rms_m']} m）",
@@ -418,6 +455,10 @@ def write_markdown(R):
         L += ["", f"地上モード: 本丸から東へ {g2['walked_m']} m 歩行、視点高 1.65 m からの最大偏差 {g2['eye_height_max_deviation_m']} m。", "",
               "主要視点の描画負荷（全レイヤー表示）:", "", "| 視点 | 三角形 | 描画コール |", "|---|---:|---:|"]
         L += [f"| {v['name']} | {v['triangles']:,} | {v['calls']} |" for v in bc["views"]]
+        if "views_real" in bc:
+            L += ["", f"写実マップ（樹木 {bc['trees_total']:,} 本、距離 LOD 適用後）:", "",
+                  "| 視点 | 三角形 | 描画コール | 描画樹木（LOD 後、視錐台カリング前） |", "|---|---:|---:|---:|"]
+            L += [f"| {v['name']} | {v['triangles']:,} | {v['calls']} | {v['trees_drawn']:,} |" for v in bc["views_real"]]
         L += ["", f"コンソールエラー: {len(bc['console_errors'])} 件。{bc['note']}", ""]
     (ROOT / "VALIDATION.md").write_text("\n".join(L), encoding="utf-8")
 

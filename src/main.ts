@@ -5,11 +5,21 @@ import { fetchJSON } from './assets';
 import { HeightField } from './collision';
 import { EYE_HEIGHT, FlyControls, SPEED_PRESETS } from './controls';
 import { Coordinates } from './coordinates';
+import { Environment, PHOTO_NORM, SUN_K, envUniforms, patchLambert } from './environment';
 import { FeatureLayer } from './layers';
 import { Renderer } from './render';
-import { SUN_CARTO, SUN_PHOTO, Terrain, loadTexture } from './terrain';
-import type { Settings } from './ui';
+import { formatHours, solarPosition, sunEvent } from './sun';
+import { SUN_CARTO, Terrain, loadTexture } from './terrain';
+import type { Settings, TimePreset } from './ui';
 import { UI } from './ui';
+import { Vegetation } from './vegetation';
+import { WaterLayer } from './water';
+
+/** today's date in Japan (JST) as YYYY-MM-DD, and the current JST time in hours */
+function nowJST(): { date: string; hours: number } {
+  const t = new Date(Date.now() + 9 * 3600 * 1000);
+  return { date: t.toISOString().slice(0, 10), hours: t.getUTCHours() + t.getUTCMinutes() / 60 };
+}
 
 async function main(): Promise<void> {
   (window as unknown as Record<string, unknown>).__booted = true;
@@ -28,6 +38,9 @@ async function main(): Promise<void> {
     contours: false,
     contourInterval: 5,
     mode: 'normal',
+    date: nowJST().date,
+    hours: 11,
+    shadows: true,
   };
   const ui = new UI(meta, defaults);
   if (window.innerWidth <= 600) document.body.classList.add('panel-hidden'); // small screens: start with the panel folded
@@ -56,14 +69,23 @@ async function main(): Promise<void> {
   r.scene.add(terrain.group);
   await terrain.setLevel(defaults.quality, prog);
 
-  const water = new FeatureLayer('water', meta.water, { color: 0x5f9fd0, polygonOffset: 1 });
+  const env = new Environment(hf, r.hemi, r.sun, r.renderer);
+  r.scene.add(env.sky);
+  const water = new WaterLayer(meta, meta.water);
+  water.setPhoto(photo);
   const roadStyle = { color: 0x8a8885, polygonOffset: 2 };
   const roads = new FeatureLayer('roads', meta.roads, roadStyle);
   const roadsLow = new FeatureLayer('roads-low', meta.roads_low, roadStyle); // lazy: lightweight terrain only
   roadsLow.visible = false;
   const bridges = new FeatureLayer('bridges', meta.bridges, { color: 0x8e8c90 });
   const buildings = new FeatureLayer('buildings', meta.buildings, { color: 0xdedcd8 });
-  for (const l of [water, roads, roadsLow, bridges, buildings]) r.scene.add(l.group);
+  for (const l of [roads, roadsLow, bridges, buildings]) {
+    patchLambert(l.material); // terrain shadows + the same haze as the terrain
+    r.scene.add(l.group);
+  }
+  r.scene.add(water.group);
+  const trees = new Vegetation(meta.vegetation, PHOTO_NORM, SUN_K);
+  r.scene.add(trees.group);
   await Promise.all([water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog)]);
 
   // ---------------------------------------------------------------- controls
@@ -142,6 +164,68 @@ async function main(): Promise<void> {
     if (hit) teleportTo(hit.point.x, hit.point.z, '視点先へテレポート');
   });
 
+  // ---------------------------------------------------------------- time of day
+  const DAY_SKY = new THREE.Vector3(0.42, 0.43, 0.45);
+  const DAY_GROUND = new THREE.Vector3(0.13, 0.13, 0.12);
+  const WHITE = new THREE.Color(1, 1, 1);
+  /** 通常: the real sun at the chosen date/time. Analysis modes: fixed daylight, cartographic NW light. */
+  const isRealistic = (m: Settings['mode']) => m === 'normal' || m === 'real';
+  const applyLighting = (s: Settings) => {
+    const realistic = isRealistic(s.mode);
+    env.setShadows(realistic && s.shadows);
+    env.set(s.date, realistic ? s.hours : 11);
+    const u = envUniforms;
+    if (realistic) {
+      terrain.setLighting(u.uSunDir.value, u.uSunColor.value, SUN_K * u.uSunI.value, u.uAmbSky.value, u.uAmbGround.value, s.shadows);
+    } else {
+      terrain.setLighting(SUN_CARTO, WHITE, SUN_K, DAY_SKY, DAY_GROUND, false);
+      r.sun.position.copy(SUN_CARTO).multiplyScalar(1000);
+      r.sun.color.copy(WHITE);
+      r.sun.intensity = SUN_K * Math.PI;
+      r.hemi.color.setRGB(1, 1, 1);
+      r.hemi.groundColor.setRGB(0.31, 0.31, 0.31);
+      r.hemi.intensity = 0.43 * Math.PI;
+    }
+    water.setStyle(realistic, SUN_CARTO);
+  };
+  const presetHours = (kind: TimePreset, date: string): number => {
+    if (kind === 'now') return nowJST().hours;
+    if (kind === 'rise') return sunEvent(date, 'rise') + 0.2;
+    if (kind === 'set') return sunEvent(date, 'set') + 0.08;       // just after sunset: afterglow
+    if (kind === 'golden') return sunEvent(date, 'set') - 0.3;     // low golden sun, ~3 deg
+    // solar noon: highest sun of the day
+    let best = 12;
+    let el = -90;
+    for (let h = 10; h <= 13.5; h += 1 / 60) {
+      const e = solarPosition(date, h).elevation;
+      if (e > el) [el, best] = [e, h];
+    }
+    return best;
+  };
+  ui.onTimePreset = (kind) => {
+    if (kind === 'now') ui.set('date', nowJST().date, true);
+    const h = presetHours(kind, ui.settings.date);
+    if (!isRealistic(ui.settings.mode)) ui.set('mode', 'normal');
+    ui.set('hours', h);
+    const labels: Record<TimePreset, string> = { rise: '朝日', noon: '南中', golden: '夕日', set: '日没直後', now: '現在時刻' };
+    ui.toast(`${labels[kind]} ${formatHours(h)}`);
+  };
+  // sunset over Aobayama seen from Ohashi bridge: camera east of the bridge looking at the sun
+  ui.onSunsetView = () => {
+    const ohashi = meta.places.find((p) => p.id === 'ohashi');
+    const h = presetHours('golden', ui.settings.date);
+    if (!isRealistic(ui.settings.mode)) ui.set('mode', 'normal');
+    ui.set('hours', h);
+    const L = envUniforms.uSunDir.value;
+    const t = ohashi?.target ?? [-79, 22, -425];
+    const lh = Math.hypot(L.x, L.z) || 1;
+    const cx = t[0] - (L.x / lh) * 210;
+    const cz = t[2] - (L.z / lh) * 210;
+    controls.mode = 'fly';
+    controls.setPose(cx, hf.height(cx, cz) + 62, cz, Math.atan2(-L.x, -L.z), -0.07);
+    ui.toast(`夕日 ${formatHours(h)}（大橋から青葉山）`);
+  };
+
   // ---------------------------------------------------------------- settings
   const applyVisibility = (s: Settings) => {
     const plain = s.mode === 'model' || s.mode === 'contour';
@@ -151,17 +235,25 @@ async function main(): Promise<void> {
     roadsLow.visible = s.roads && !plain && lowRoads;
     bridges.visible = s.roads && !plain;
     water.visible = s.water;
-    terrain.setMode(s.mode === 'contour' ? 'model' : s.mode);
-    // buildings / roads share the terrain's light: photo sun in 通常, cartographic NW light otherwise
-    r.sun.position.copy(s.mode === 'normal' ? SUN_PHOTO : SUN_CARTO).multiplyScalar(1000);
+    terrain.setMode(s.mode === 'contour' ? 'model' : s.mode === 'real' ? 'normal' : s.mode);
+    // 写実: trees (loaded on first use)
+    if (s.mode === 'real') {
+      if (!trees.loaded) {
+        ui.toast('樹木データを読み込み中…');
+        void trees.load().then(() => {
+          trees.visible = ui.settings.mode === 'real';
+          ui.toast(`樹木 ${trees.count.toLocaleString('ja-JP')} 本`);
+        });
+      } else trees.visible = true;
+    } else trees.visible = false;
     terrain.setContours(s.contours || s.mode === 'contour', s.contourInterval);
+    applyLighting(s);
   };
   ui.on(async (s, key) => {
     if (key === 'speed') controls.speed = s.speed;
-    else if (key === 'drawDistance') {
-      r.setDrawDistance(s.drawDistance);
-      terrain.setFog(s.drawDistance * 0.55, s.drawDistance, r.scene.background as THREE.Color);
-    } else if (key === 'resolution') r.setPixelRatioScale(s.resolution);
+    else if (key === 'drawDistance') r.setDrawDistance(s.drawDistance);
+    else if (key === 'resolution') r.setPixelRatioScale(s.resolution);
+    else if (key === 'date' || key === 'hours' || key === 'shadows') applyLighting(s);
     else if (key === 'quality') {
       ui.toast('地形を切り替え中…');
       await Promise.all([terrain.setLevel(s.quality), s.quality === 'low' ? roadsLow.load() : Promise.resolve()]);
@@ -170,7 +262,6 @@ async function main(): Promise<void> {
     } else applyVisibility(s);
   });
   r.setDrawDistance(defaults.drawDistance);
-  terrain.setFog(defaults.drawDistance * 0.55, defaults.drawDistance, r.scene.background as THREE.Color);
   r.setPixelRatioScale(defaults.resolution);
   applyVisibility(ui.settings);
 
@@ -200,6 +291,8 @@ async function main(): Promise<void> {
     const dt = (now - last) / 1000;
     last = now;
     controls.update(dt);
+    env.update(r.camera, Math.min(dt, 0.1));
+    trees.update(r.camera);
     const p = r.camera.position;
     const ground = hf.height(p.x, p.z);
     r.updateNear(p.y - ground);
@@ -219,6 +312,9 @@ async function main(): Promise<void> {
         speed: controls.isMoving ? controls.effectiveSpeed : controls.speed,
         mode: controls.mode === 'fly' ? '自由飛行' : '地上探索',
         fps, triangles: info.triangles, calls: info.calls,
+        sun: isRealistic(ui.settings.mode)
+          ? `${formatHours(env.state.hours)} 方位${env.state.azimuth.toFixed(0)}° 高度${env.state.elevation.toFixed(1)}°`
+          : '（分析表示：固定光源）',
       });
       ui.drawMinimap(p.x, p.z, controls.yaw);
     }
@@ -227,7 +323,7 @@ async function main(): Promise<void> {
   requestAnimationFrame(loop);
 
   // expose for debugging / automated checks
-  (window as unknown as Record<string, unknown>).__app = { THREE, r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, roadsLow, bridges, buildings } };
+  (window as unknown as Record<string, unknown>).__app = { THREE, r, controls, terrain, hf, coords, meta, ui, layers: { water, roads, roadsLow, bridges, buildings, trees }, env };
 }
 
 main().catch((e) => {
