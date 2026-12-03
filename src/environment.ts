@@ -22,6 +22,14 @@ export const SUN_K = 0.88;
  * by it, so the photo is reproduced unchanged under the same light.
  */
 export const PHOTO_NORM = 0.42 + SUN_K * 0.616;
+/**
+ * Haze (airlight) in the orthophoto, linear: its darkest pixels are about sRGB
+ * (21, 38, 39), a blue-green veil rather than black shadow. The 写実 map removes
+ * 70 % of it (the viewer adds its own aerial perspective).
+ */
+export const PHOTO_HAZE = new THREE.Vector3(0.0075, 0.0194, 0.0203).multiplyScalar(0.7);
+/** 写実 map: white balance for the photo's cool cast (paving and roofs read blue-grey) */
+export const PHOTO_WHITE = new THREE.Vector3(1.04, 1.0, 0.95);
 
 export const envUniforms = {
   uSunDir: { value: new THREE.Vector3(0.27, 0.62, 0.74).normalize() },
@@ -163,6 +171,8 @@ export class Environment {
   private shadowData: Float32Array;
   private lastShadowSun = new THREE.Vector3();
   private shadowsEnabled = true;
+  /** surface swept for shadows: the ground, or ground + crown tops while the trees are shown */
+  private surface: Float32Array;
 
   constructor(
     readonly hf: HeightField,
@@ -170,6 +180,7 @@ export class Environment {
     readonly sun: THREE.DirectionalLight,
     renderer: THREE.WebGLRenderer,
   ) {
+    this.surface = hf.heights;
     const mat = new THREE.ShaderMaterial({
       uniforms: envUniforms,
       vertexShader: skyVertex,
@@ -201,6 +212,14 @@ export class Environment {
     this.shadowsEnabled = on;
     envUniforms.uShadowOn.value = on ? 1 : 0;
     if (on) this.updateShadows(true);
+  }
+
+  /** Shadow-casting surface on the heightmap grid (null: the ground). Trees pass ground + crown tops. */
+  setShadowSurface(surface: Float32Array | null): void {
+    const s = surface ?? this.hf.heights;
+    if (s === this.surface) return;
+    this.surface = s;
+    this.updateShadows(true);
   }
 
   /** Set date ('YYYY-MM-DD') and local time (h); recompute sun, sky, lights, shadows. */
@@ -253,7 +272,7 @@ export class Environment {
     if (!force && L.distanceTo(this.lastShadowSun) < 1e-4) return;
     this.lastShadowSun.copy(L);
     const { nx, nz, res } = this.hf;
-    const H = this.hf.heights;
+    const H = this.surface;
     const S = this.shadowData;
     S.fill(-1e4);
     const lh = Math.hypot(L.x, L.z);

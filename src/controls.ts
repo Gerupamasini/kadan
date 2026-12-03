@@ -25,7 +25,7 @@ const OUTSIDE_MARGIN = 600; // how far beyond the terrain one may fly (m)
  */
 export class FlyControls {
   mode: MoveMode = 'fly';
-  speed = 20;
+  speed = 60;
   yaw = 0; // radians, 0 = looking north (-Z)
   pitch = 0;
   sensitivity = 0.0022;

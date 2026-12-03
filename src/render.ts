@@ -15,7 +15,13 @@ export class Renderer {
   private lastNear = 0;
 
   constructor(container: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
+    // opaque drawing buffer: three.js would request alpha: true, and soft (alpha-to-coverage)
+    // tree edges would then let the page show through the canvas
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', {
+      alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance',
+    }) ?? undefined;
+    this.renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, powerPreference: 'high-performance', stencil: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = false;
     this.renderer.setClearColor(SKY_COLOR);

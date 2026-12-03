@@ -5,7 +5,7 @@ import { fetchJSON } from './assets';
 import { HeightField } from './collision';
 import { EYE_HEIGHT, FlyControls, SPEED_PRESETS } from './controls';
 import { Coordinates } from './coordinates';
-import { Environment, PHOTO_NORM, SUN_K, envUniforms, patchLambert } from './environment';
+import { Environment, PHOTO_HAZE, PHOTO_NORM, SUN_K, envUniforms, patchLambert } from './environment';
 import { FeatureLayer } from './layers';
 import { Renderer } from './render';
 import { formatHours, solarPosition, sunEvent } from './sun';
@@ -28,7 +28,7 @@ async function main(): Promise<void> {
   const coords = new Coordinates(meta);
 
   const defaults: Settings = {
-    speed: 20,
+    speed: 60, // initial flight speed (m/s) = 高速飛行 preset
     drawDistance: 4000,
     resolution: window.devicePixelRatio > 1.5 ? 0.75 : 1,
     quality: 'high',
@@ -84,7 +84,9 @@ async function main(): Promise<void> {
     r.scene.add(l.group);
   }
   r.scene.add(water.group);
-  const trees = new Vegetation(meta.vegetation, PHOTO_NORM, SUN_K);
+  const gl = r.renderer.getContext();
+  const msaa = (gl.getParameter(gl.SAMPLES) as number) > 0;
+  const trees = new Vegetation(meta.vegetation, PHOTO_NORM, SUN_K, hf, PHOTO_HAZE, msaa);
   r.scene.add(trees.group);
   await Promise.all([water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog)]);
 
@@ -235,17 +237,21 @@ async function main(): Promise<void> {
     roadsLow.visible = s.roads && !plain && lowRoads;
     bridges.visible = s.roads && !plain;
     water.visible = s.water;
-    terrain.setMode(s.mode === 'contour' ? 'model' : s.mode === 'real' ? 'normal' : s.mode);
-    // 写実: trees (loaded on first use)
+    terrain.setMode(s.mode === 'contour' ? 'model' : s.mode === 'real' ? 'normal' : s.mode, s.mode === 'real');
+    // 写実: trees (loaded on first use); while shown, crowns cast shadows (shadow sweep over ground + crowns)
+    const showTrees = (on: boolean) => {
+      trees.visible = on;
+      env.setShadowSurface(on ? trees.surface : null);
+    };
     if (s.mode === 'real') {
       if (!trees.loaded) {
         ui.toast('樹木データを読み込み中…');
         void trees.load().then(() => {
-          trees.visible = ui.settings.mode === 'real';
+          showTrees(ui.settings.mode === 'real');
           ui.toast(`樹木 ${trees.count.toLocaleString('ja-JP')} 本`);
         });
-      } else trees.visible = true;
-    } else trees.visible = false;
+      } else showTrees(true);
+    } else showTrees(false);
     terrain.setContours(s.contours || s.mode === 'contour', s.contourInterval);
     applyLighting(s);
   };
