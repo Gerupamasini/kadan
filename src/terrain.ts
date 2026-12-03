@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { BundleDesc, Metadata } from './assets';
 import { applyQuantisation, assetUrl, buildGeometry, fetchBinary } from './assets';
-import { ENV_GLSL, PHOTO_NORM, envUniforms } from './environment';
+import { ENV_GLSL, PHOTO_HAZE, PHOTO_NORM, PHOTO_WHITE, envUniforms } from './environment';
+import { CANOPY_GLSL, canopyUniforms } from './vegetation';
 
 export type ColorMode = 'normal' | 'landcover' | 'model' | 'elevation' | 'slope';
 const MODE_ID: Record<ColorMode, number> = { normal: 0, model: 1, elevation: 2, slope: 3, landcover: 4 };
@@ -28,7 +29,11 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   ${ENV_GLSL}
+  ${CANOPY_GLSL}
   uniform int uMode;
+  uniform float uReal;       // 写実 map: haze-free photo, ground detail, forest floor, smear-free steep faces
+  uniform vec3 uPhotoHaze;   // orthophoto haze (linear)
+  uniform vec3 uWhite;       // 写実: white balance of the photo
   uniform bool uContours;
   uniform float uContourInterval;
   uniform vec3 uLightDir;
@@ -119,9 +124,17 @@ const fragmentShader = /* glsl */ `
     return c;
   }
 
-  // patches of grass / shrubs clinging to rock faces
-  float rockVeg(vec3 wp) {
-    return smoothstep(0.55, 0.78, vnoise(wp.xz * 0.09 + wp.y * 0.05) * 0.7 + vnoise(wp.xz * 0.35 + 2.0) * 0.3);
+  // ---------------------------------------------------------------- bedrock exposure by slope
+  // Whether the strata show depends on how steep the face is: soil and plants hold on
+  // gentle slopes (< ~36 deg nothing shows), on steeper faces bare patches widen, and
+  // above ~64 deg the face is bare except for plants on a few ledges. The patches are
+  // stretched along the beds (plants root on the ledges of the softer layers).
+  // Returns e: > 0 bare rock, slightly below 0 the fringe of a bare patch.
+  float rockExposure(vec3 wp, vec3 nrm, float slopeDeg) {
+    float expo = smoothstep(36.0, 64.0, slopeDeg);
+    float u = alongFace(wp, nrm);
+    float pn = vnoise(vec2(u * 0.11, wp.y * 0.42)) * 0.62 + vnoise(vec2(u * 0.43, wp.y * 1.3) + 5.0) * 0.38;
+    return pn - (1.0 - expo);
   }
 
   // ---------------------------------------------------------------- 擁壁 (concrete retaining wall)
@@ -180,23 +193,94 @@ const fragmentShader = /* glsl */ `
 
     if (uMode == 0) {
       // --- photo-realistic: orthophoto under the current sun and sky (unchanged under the photo's own light)
+      // gate by the smooth (vertex-normal) slope so material boundaries do not follow triangle edges
+      float sSlope = degrees(acos(clamp(n.y, 0.0, 1.0)));
       vec3 photo = lin(vec3(0.86, 0.85, 0.82));
       if (uHasPhoto) {
         vec2 uv = vec2((vWorldPos.x - uPhotoRect.x) / uPhotoRect.z, (vWorldPos.z - uPhotoRect.y) / uPhotoRect.w);
         photo = texture2D(uPhoto, uv).rgb;
+        // 写実: on steep faces the nadir photo is smeared down the slope -> use a blurred level there
+        float smear = uReal * smoothstep(42.0, 70.0, sSlope);
+        if (smear > 0.0) photo = mix(photo, texture(uPhoto, uv, 2.5).rgb, smear);
       }
-      col = photo * lambert / uPhotoNorm;
+      vec3 ps = pow(max(photo, 1e-4), vec3(1.0 / 2.2));
+      float veg = smoothstep(0.015, 0.10, (2.0 * ps.g - ps.r - ps.b) / (ps.r + ps.g + ps.b + 1e-3));
+      vec3 alb = photo;
+      float skyAo = 1.0;
+      if (uReal > 0.5) {
+        float dist = length(vWorldPos - cameraPosition);
+        // haze-free, slightly richer photo colour (the viewer adds its own aerial perspective)
+        alb = max(alb - uPhotoHaze, 0.0) / (1.0 - uPhotoHaze) * uWhite;
+        alb = max(mix(vec3(dot(alb, vec3(0.2126, 0.7152, 0.0722))), alb, 1.12), 0.0);
+        // steep faces (the photo is smeared there): shrubs and grass tufts where the photo is
+        // green, bare soil with erosion rills elsewhere
+        float steep = smoothstep(45.0, 68.0, sSlope);
+        if (steep > 0.0) {
+          float u = alongFace(vWorldPos, n);
+          vec2 f = vec2(u, vWorldPos.y);
+          float bush = vnoise(f * 0.8) * 0.6 + vnoise(f * 2.6 + 9.0) * 0.4;
+          vec3 shrub = alb * mix(0.4, 1.25, smoothstep(0.3, 0.72, bush));
+          float rill = vnoise(vec2(u * 0.8, vWorldPos.y * 0.1)) * 0.6 + vnoise(vec2(u * 2.9, vWorldPos.y * 0.4) + 3.0) * 0.4;
+          vec3 soil = mix(alb, lin(vec3(0.47, 0.41, 0.32)), 0.35) * (0.7 + 0.6 * rill);
+          alb = mix(alb, mix(soil, shrub, veg), steep);
+        }
+        // close-range detail below the photo's 0.8 m pixels: grass clumps, soil and gravel grain
+        // (each octave fades out before it gets finer than a few pixels)
+        float mpp = length(fwidth(vWorldPos));
+        float near = 1.0 - smoothstep(0.05, 0.45, mpp);
+        if (near > 0.0) {
+          vec2 g = vWorldPos.xz + vec2(vWorldPos.y * 0.7);
+          float n1 = vnoise(g * 1.1);           // ~1 m patches
+          float n2 = vnoise(g * 3.7 + 7.0);     // ~0.3 m tufts, stones
+          float n3 = vnoise(g * 12.0 + 3.0);    // ~8 cm
+          float n4 = vnoise(g * 37.0 + 1.0);    // ~3 cm grains, blades
+          float grain = (n1 - 0.5) * 0.6 + (n2 - 0.5) * 0.5 * (1.0 - smoothstep(0.06, 0.15, mpp))
+                      + (n3 - 0.5) * 0.45 * (1.0 - smoothstep(0.02, 0.05, mpp))
+                      + (n4 - 0.5) * 0.4 * (1.0 - smoothstep(0.007, 0.016, mpp));
+          vec3 d = alb * (1.0 + grain * mix(0.5, 0.85, veg));
+          d = mix(d, d * vec3(1.16, 1.07, 0.74), veg * smoothstep(0.55, 0.8, n2) * 0.7);        // dry grass tufts
+          d = mix(d, d * vec3(0.78, 0.94, 0.76), veg * smoothstep(0.6, 0.85, n1 + 0.2 * n3) * 0.5);   // lush clumps
+          alb = mix(alb, max(d, 0.0), near);
+        }
+        // forest floor under the crowns of the drawn trees (the photo there shows the crowns
+        // themselves): dark leaf litter and undergrowth, little sky light through the canopy
+        // (closed stands only: under a lone tree the ground is just shaded)
+        float lodF = treeLodFade(dist);
+        vec2 cn = canopyAt(vWorldPos.xz, 0.0);
+        vec2 cb = canopyAt(vWorldPos.xz, 2.5);
+        float floorW = smoothstep(0.3, 0.8, cb.x) * smoothstep(0.15, 0.7, cn.x) * lodF;
+        if (floorW > 0.0) {
+          float fl = vnoise(vWorldPos.xz * 0.5) * 0.6 + vnoise(vWorldPos.xz * 2.1 + 4.0) * 0.4;
+          vec3 litter = lin(vec3(0.28, 0.27, 0.2)) * (0.7 + 0.6 * fl);
+          alb = mix(alb, mix(litter, alb * 0.55, 0.4), floorW);
+        }
+        float under = max(cb.x, cn.x * 0.8) * lodF;
+        skyAo = 1.0 - 0.55 * under;
+        // light under the canopy is filtered through the leaves: greener, less blue
+        hemi *= mix(vec3(1.0), vec3(1.0, 1.04, 0.78), under);
+      }
+      col = alb * (hemi * skyAo + uSunCol * uSun * ndl) / uPhotoNorm;
       if (uHasMat) {
         vec3 m = texture2D(uMat, uvLc).rgb;
-        vec3 ps = pow(max(photo, 1e-4), vec3(1.0 / 2.2));
-        float veg = smoothstep(0.015, 0.10, (2.0 * ps.g - ps.r - ps.b) / (ps.r + ps.g + ps.b + 1e-3));
         vec3 rn = normalize(mix(n, fn, 0.2));
-        vec3 rl = hemi + uSunCol * uSun * max(dot(rn, uLightDir), 0.0) * sh;
-        // gate by the smooth (vertex-normal) slope so material boundaries do not follow triangle edges
-        float sSlope = degrees(acos(clamp(n.y, 0.0, 1.0)));
+        vec3 rl = hemi * skyAo + uSunCol * uSun * max(dot(rn, uLightDir), 0.0) * sh;
         float wStone = m.r * smoothstep(26.0, 40.0, sSlope);
-        float wRock = m.g * smoothstep(38.0, 55.0, sSlope) * (1.0 - 0.6 * veg) * (1.0 - 0.75 * rockVeg(vWorldPos));
         float wConc = m.b * smoothstep(32.0, 48.0, sSlope);
+        // 露岩: mapped / photo-bare rock (m.g), and near-vertical faces next to it
+        float ctx = max(m.g, smoothstep(0.06, 0.3, texture(uMat, uvLc, 4.5).g) * smoothstep(58.0, 70.0, sSlope));
+        float wRock = 0.0;
+        float wSoil = 0.0;
+        if (ctx > 0.001) {
+          float e = rockExposure(vWorldPos, n, sSlope);
+          float bare = smoothstep(-0.03, 0.05, e);
+          // green in the nadir photo hides the rock on moderate slopes; on near-vertical faces
+          // it is mostly canopy overhanging from the top edge, so it counts less the steeper
+          float cover = veg * (1.0 - smoothstep(50.0, 72.0, sSlope));
+          wRock = ctx * bare * (1.0 - 0.85 * cover);
+          // weathered rock and debris fringing the bare patches
+          wSoil = ctx * smoothstep(-0.16, -0.02, e) * (1.0 - bare) * (1.0 - 0.7 * cover) * smoothstep(28.0, 36.0, sSlope);
+        }
+        if (wSoil > 0.001) col = mix(col, lin(vec3(0.52, 0.46, 0.37)) * (0.8 + 0.35 * vnoise(vWorldPos.xz * 1.7 + vWorldPos.y)) * rl, wSoil * 0.6);
         if (wRock > 0.001) col = mix(col, lin(strata(vWorldPos, n)) * rl, wRock);
         if (wConc > 0.001) col = mix(col, lin(concrete(vWorldPos, n)) * rl, wConc);
         if (wStone > 0.001) col = mix(col, lin(masonry(vWorldPos, n)) * rl, wStone);
@@ -257,7 +341,11 @@ export class Terrain {
         uSunCol: { value: new THREE.Color(1, 1, 1) },
         uUseShadow: { value: 1 },
         uPhotoNorm: { value: PHOTO_NORM },
+        uReal: { value: 0 },
+        uPhotoHaze: { value: PHOTO_HAZE },
+        uWhite: { value: PHOTO_WHITE },
         ...envUniforms,
+        ...canopyUniforms,
         uPhoto: { value: null },
         uHasPhoto: { value: false },
         uPhotoRect: { value: new THREE.Vector4(ph?.x0 ?? 0, ph?.z0 ?? 0, ph?.width ?? 1, ph?.height ?? 1) },
@@ -310,8 +398,10 @@ export class Terrain {
     this.levels.set(name, meshes);
   }
 
-  setMode(mode: ColorMode): void {
+  /** real: the 写実 map (haze-free photo, ground detail, forest floor under the trees) */
+  setMode(mode: ColorMode, real = false): void {
     this.material.uniforms.uMode.value = MODE_ID[mode];
+    this.material.uniforms.uReal.value = real && mode === 'normal' ? 1 : 0;
     if (mode === 'landcover') void this.ensureLandcover();
   }
 

@@ -266,7 +266,7 @@ export class UI {
         ['#b8a57f', '露岩の崖（砂岩・泥岩互層）'], ['#a6a49e', '擁壁']];
       if (s.mode === 'real') items.push(['#3e5a2e', '樹木（樹高: Meta 樹冠高 1 m、位置・色: 航空写真）']);
       html = `<div class="lg-title">地表</div>${items.map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}
-        <div class="lg-note">地層の縞は地質図の岩相に基づく表現で、層の位置・厚さは実測ではありません</div>`;
+        <div class="lg-note">地層の縞は地質図の岩相に基づく表現で、層の位置・厚さは実測ではありません。露出は傾斜で決まり、およそ36°未満では見えず、64°以上でほぼ全面に出ます</div>`;
     } else if (s.mode === 'landcover') {
       const lc = this.meta.landcover?.classes ?? {};
       html = `<div class="lg-title">地表区分</div>${Object.entries(lc).map(([c, l]) => `<div class="lg-item"><i style="background:${c}"></i>${l}</div>`).join('')}`;
