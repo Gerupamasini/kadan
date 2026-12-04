@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import './style.css';
 import type { Metadata, Place } from './assets';
 import { fetchJSON } from './assets';
+import { BuildingLayer } from './buildings';
 import { HeightField } from './collision';
 import { EYE_HEIGHT, FlyControls, SPEED_PRESETS } from './controls';
 import { Coordinates } from './coordinates';
@@ -78,11 +79,9 @@ async function main(): Promise<void> {
   const roadsLow = new FeatureLayer('roads-low', meta.roads_low, roadStyle); // lazy: lightweight terrain only
   roadsLow.visible = false;
   const bridges = new FeatureLayer('bridges', meta.bridges, { color: 0x8e8c90 });
-  const buildings = new FeatureLayer('buildings', meta.buildings, { color: 0xdedcd8 });
-  for (const l of [roads, roadsLow, bridges, buildings]) {
-    patchLambert(l.material); // terrain shadows + the same haze as the terrain
-    r.scene.add(l.group);
-  }
+  const buildings = new BuildingLayer(meta.buildings); // + lit windows at dusk and night
+  for (const l of [roads, roadsLow, bridges]) patchLambert(l.material); // terrain shadows + the same haze as the terrain
+  for (const l of [roads, roadsLow, bridges, buildings]) r.scene.add(l.group);
   r.scene.add(water.group);
   const gl = r.renderer.getContext();
   const msaa = (gl.getParameter(gl.SAMPLES) as number) > 0;
@@ -189,6 +188,7 @@ async function main(): Promise<void> {
       r.hemi.intensity = 0.43 * Math.PI;
     }
     water.setStyle(realistic, SUN_CARTO);
+    buildings.setTime(env.state.elevation, env.state.hours, realistic);
   };
   const presetHours = (kind: TimePreset, date: string): number => {
     if (kind === 'now') return nowJST().hours;
