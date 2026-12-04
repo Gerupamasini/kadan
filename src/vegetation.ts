@@ -350,15 +350,15 @@ export class Vegetation {
     });
   }
 
-  /** load on first use (only the 写実 map needs it) */
-  load(): Promise<void> {
+  /** load at start-up when the 写実 map is the initial mode, else on first use (only the 写実 map needs it) */
+  load(onProgress?: (n: number) => void): Promise<void> {
     if (!this.desc) return Promise.resolve();
-    if (!this.loading) this.loading = this.doLoad(this.desc);
+    if (!this.loading) this.loading = this.doLoad(this.desc, onProgress);
     return this.loading;
   }
 
-  private async doLoad(d: VegetationDesc): Promise<void> {
-    const buf = await fetchBinary(d.file);
+  private async doLoad(d: VegetationDesc, onProgress?: (n: number) => void): Promise<void> {
+    const buf = await fetchBinary(d.file, onProgress);
     const L = d.layout;
     const arr = <T>(k: string, C: new (b: ArrayBuffer, o: number, n: number) => T) => new C(buf, L[k][0], L[k][2]);
     const xs = arr('x', Uint16Array);

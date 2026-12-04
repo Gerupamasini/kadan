@@ -38,7 +38,8 @@ const OUT = path.join(__dirname, '..', 'data', 'processed');
     const { r, controls, hf, meta } = a;
     const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     const out = { views: [], movement: {} };
-    // --- render counters at every preset view (normal mode, all layers on)
+    // --- render counters at every preset view (normal mode, all layers on; the app starts in 写実)
+    a.ui.set('mode', 'normal');
     for (const p of [meta.start, ...meta.places]) {
       controls.setPose(p.pos[0], p.pos[1], p.pos[2], p.yaw, p.pitch);
       await frame();

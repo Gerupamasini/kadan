@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     water: true,
     contours: false,
     contourInterval: 5,
-    mode: 'normal',
+    mode: 'real', // 写実 map (trees) at start-up
     date: nowJST().date,
     hours: 11,
     shadows: true,
@@ -51,7 +51,8 @@ async function main(): Promise<void> {
   const total =
     meta.heightmap.nx * meta.heightmap.nz * 2 +
     meta.terrain.high.bytes +
-    (meta.water?.bytes ?? 0) + (meta.roads?.bytes ?? 0) + (meta.bridges?.bytes ?? 0) + (meta.buildings?.bytes ?? 0);
+    (meta.water?.bytes ?? 0) + (meta.roads?.bytes ?? 0) + (meta.bridges?.bytes ?? 0) + (meta.buildings?.bytes ?? 0) +
+    (defaults.mode === 'real' ? (meta.vegetation?.bytes ?? 0) : 0);
   let loaded = 0;
   const prog = (n: number) => {
     loaded += n;
@@ -87,7 +88,10 @@ async function main(): Promise<void> {
   const msaa = (gl.getParameter(gl.SAMPLES) as number) > 0;
   const trees = new Vegetation(meta.vegetation, PHOTO_NORM, SUN_K, hf, PHOTO_HAZE, msaa);
   r.scene.add(trees.group);
-  await Promise.all([water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog)]);
+  await Promise.all([
+    water.load(prog), roads.load(prog), bridges.load(prog), buildings.load(prog),
+    defaults.mode === 'real' ? trees.load(prog) : Promise.resolve(), // initial 写実 map: trees before the first frame
+  ]);
 
   // ---------------------------------------------------------------- controls
   const controls = new FlyControls(r.camera, r.renderer.domElement, hf);
